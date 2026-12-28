@@ -2,3 +2,5 @@
 *.syso
 /wypozyczalnia
 /dist/
+/playwright/
+/.cache/

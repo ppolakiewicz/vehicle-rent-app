@@ -21,7 +21,7 @@
 </div>
 
 {{if .D.Overdue}}
-<div class="card" style="border-color:#fecaca">
+<div class="card" style="border-color:var(--st-overdue-bg)">
   <h2 class="late">⚠ Spóźnione zwroty</h2>
   {{template "rental-table" .D.Overdue}}
 </div>
