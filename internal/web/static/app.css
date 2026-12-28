@@ -54,6 +54,9 @@ summary { cursor: pointer; }
 
 /* focus: inside containers that clip (tables, help items, main) the ring is drawn inwards */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Tab also stops on the picker button inside a date field; the field itself
+   does not match :focus-visible then */
+input[type=date]:focus-within, input[type=datetime-local]:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 table.list :focus-visible, details.help-item summary:focus-visible, main:focus-visible { outline-offset: -3px; }
 
 .skip { position: absolute; left: 8px; top: -100px; z-index: 20; background: var(--card); border: 1px solid var(--control); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
@@ -187,7 +190,7 @@ textarea { min-height: 72px; resize: vertical; }
 #timeline .vis-item.returned { background: var(--st-returned-bg); border-color: var(--st-returned); color: var(--st-returned); }
 #timeline .vis-item.overdue { background: var(--st-overdue-bg); border-color: var(--st-overdue); color: var(--st-overdue); }
 #timeline .vis-item.block { background: repeating-linear-gradient(45deg, var(--st-blocked-bg), var(--st-blocked-bg) 6px, var(--card) 6px, var(--card) 12px); border-color: var(--st-blocked); color: var(--st-blocked); }
-#timeline .vis-item.vis-selected { outline: 3px solid var(--text); outline-offset: 1px; }
+#timeline .vis-item.vis-selected { outline: 3px solid var(--text); outline-offset: -3px; }
 .vis-item .vis-item-content { padding: 4px 8px; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 1.125rem; margin: 8px 0 16px; color: var(--text-2); }
 .legend em { font-style: normal; flex-basis: 100%; }
