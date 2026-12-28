@@ -5,29 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}} – Wypożyczalnia</title>
 <link rel="icon" href="/static/icon.png">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v={{.Version}}">
 <script src="/static/vendor/htmx.min.js" defer></script>
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js?v={{.Version}}" defer></script>
 {{block "head" .}}{{end}}
 </head>
 <body>
-<nav class="side">
-  <div class="brand">🚗 Wypożyczalnia</div>
-  <a href="/" class="{{if active .Path "/"}}on{{end}}">🏠 Pulpit</a>
-  <a href="/rentals/new" class="new">＋ Nowe wypożyczenie</a>
-  <a href="/calendar" class="{{if active .Path "/calendar"}}on{{end}}">📅 Kalendarz</a>
-  <a href="/search" class="{{if active .Path "/search"}}on{{end}}">🔍 Wolne pojazdy</a>
-  <a href="/rentals" class="{{if active .Path "/rentals"}}on{{end}}">📄 Wypożyczenia</a>
-  <a href="/customers" class="{{if active .Path "/customers"}}on{{end}}">👤 Klienci</a>
-  <hr>
-  <a href="/vehicles" class="{{if active .Path "/vehicles"}}on{{end}}">🚙 Pojazdy</a>
-  <a href="/equipment" class="{{if active .Path "/equipment"}}on{{end}}">🧰 Wyposażenie</a>
-  <a href="/prices" class="{{if active .Path "/prices"}}on{{end}}">💰 Cennik</a>
-  <a href="/settings" class="{{if active .Path "/settings"}}on{{end}}">⚙️ Ustawienia</a>
-  <a href="/help" class="{{if active .Path "/help"}}on{{end}}">❓ Pomoc</a>
-  <div class="ver">wersja {{.Version}}</div>
+<a class="skip" href="#main">Przejdź do treści</a>
+<nav class="side" aria-label="Menu główne">
+  <div class="bar">
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="brand">🚗 Wypożyczalnia</div>
+    <a href="/rentals/new" class="new new-top">＋ Nowe wypożyczenie</a>
+  </div>
+  <div class="menu" id="menu">
+    <a href="/" {{if active .Path "/"}}class="on" aria-current="page"{{end}}>🏠 Pulpit</a>
+    <a href="/rentals/new" class="new">＋ Nowe wypożyczenie</a>
+    <a href="/calendar" {{if active .Path "/calendar"}}class="on" aria-current="page"{{end}}>📅 Kalendarz</a>
+    <a href="/search" {{if active .Path "/search"}}class="on" aria-current="page"{{end}}>🔍 Wolne pojazdy</a>
+    <a href="/rentals" {{if active .Path "/rentals"}}class="on" aria-current="page"{{end}}>📄 Wypożyczenia</a>
+    <a href="/customers" {{if active .Path "/customers"}}class="on" aria-current="page"{{end}}>👤 Klienci</a>
+    <hr>
+    <a href="/vehicles" {{if active .Path "/vehicles"}}class="on" aria-current="page"{{end}}>🚙 Pojazdy</a>
+    <a href="/equipment" {{if active .Path "/equipment"}}class="on" aria-current="page"{{end}}>🧰 Wyposażenie</a>
+    <a href="/prices" {{if active .Path "/prices"}}class="on" aria-current="page"{{end}}>💰 Cennik</a>
+    <a href="/settings" {{if active .Path "/settings"}}class="on" aria-current="page"{{end}}>⚙️ Ustawienia</a>
+    <a href="/help" {{if active .Path "/help"}}class="on" aria-current="page"{{end}}>❓ Pomoc</a>
+    <div class="ver">wersja {{.Version}}</div>
+  </div>
 </nav>
-<main>
+<main id="main" tabindex="-1">
   {{with .Flash}}<div class="flash">{{.}}</div>{{end}}
   {{block "content" .}}{{end}}
 </main>
