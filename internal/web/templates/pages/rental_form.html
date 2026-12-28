@@ -100,8 +100,8 @@
     <div class="quote-box">
       <div class="card" id="quote">{{template "quote" .}}</div>
       <div class="form-actions">
-        <button class="primary big" type="submit">💾 {{if .In.ID}}Zapisz zmiany{{else}}Zapisz rezerwację{{end}}</button>
-        <a class="btn big" href="{{if .In.ID}}/rentals/{{.In.ID}}{{else}}/rentals{{end}}">Anuluj</a>
+        <button class="primary" type="submit">{{if .In.ID}}Zapisz zmiany{{else}}Zapisz rezerwację{{end}}</button>
+        <a class="btn" href="{{if .In.ID}}/rentals/{{.In.ID}}{{else}}/rentals{{end}}">Anuluj</a>
       </div>
     </div>
   </div>
@@ -142,8 +142,8 @@
 {{define "quote"}}
 <h2>Wycena</h2>
 {{with .QuoteError}}<div class="alert">{{.}}</div>{{end}}
-{{range .Conflicts}}<div class="alert">⛔ Pojazd zajęty: {{.Label}}<br><small>{{dt .StartAt}} – {{dt .EndAt}}</small></div>{{end}}
-{{range .Shortages}}<div class="alert">⛔ {{.Name}}: chcesz {{.Requested}} szt., wolnych w tym terminie {{.Available}}.</div>{{end}}
+{{range .Conflicts}}<div class="alert">{{template "icon" "ban"}} Pojazd zajęty: {{.Label}}<br><small>{{dt .StartAt}} – {{dt .EndAt}}</small></div>{{end}}
+{{range .Shortages}}<div class="alert">{{template "icon" "ban"}} {{.Name}}: chcesz {{.Requested}} szt., wolnych w tym terminie {{.Available}}.</div>{{end}}
 {{with $.R}}{{if or (and (eq .Billing "day") (eq .DayRate 0)) (and (eq .Billing "hour") (eq .HourRate 0))}}
 <div class="warnbox">Cena za {{if eq .Billing "day"}}dobę{{else}}godzinę{{end}} wynosi 0 zł – wpisz ją w sekcji „Ceny” albo wczytaj z cennika.</div>{{end}}{{end}}
 {{with .Quote}}
@@ -156,7 +156,7 @@
 {{with $.R}}
   <p class="muted" style="margin-top:12px">Kaucja (osobno, bez VAT): <b>{{money .Deposit}}</b>
   {{if .KmLimit}}<br>Ponad limit {{deref .KmLimit}} km: {{money .KmRate}} netto za każdy km{{end}}</p>
-  {{if and (not $.Conflicts) (not $.Shortages)}}<div class="flash" style="margin:8px 0 0">✔ Pojazd dostępny w tym terminie.</div>{{end}}
+  {{if and (not $.Conflicts) (not $.Shortages)}}<div class="flash" style="margin:8px 0 0">{{template "icon" "circle-check"}} Pojazd dostępny w tym terminie.</div>{{end}}
 {{end}}
 {{else}}
 <p class="muted">Wybierz pojazd i termin, aby zobaczyć cenę.</p>

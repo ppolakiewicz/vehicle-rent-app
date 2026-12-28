@@ -23,6 +23,6 @@
   </div>
   <div class="field"><label>Adres</label><textarea name="address">{{.C.Address}}</textarea></div>
   <div class="field"><label>Uwagi</label><textarea name="notes">{{.C.Notes}}</textarea></div>
-  <div class="form-actions"><button class="primary big">💾 Zapisz</button><a class="btn big" href="{{if .C.ID}}/customers/{{.C.ID}}{{else}}/customers{{end}}">Anuluj</a></div>
+  <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="{{if .C.ID}}/customers/{{.C.ID}}{{else}}/customers{{end}}">Anuluj</a></div>
 </form>
 {{end}}

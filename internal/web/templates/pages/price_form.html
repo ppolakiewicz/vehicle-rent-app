@@ -9,7 +9,7 @@
     <div class="field"><label>Kaucja (zł)</label><input type="text" name="deposit" value="{{amount .C.Deposit}}">{{template "err" .Errors.deposit}}</div>
   </div>
   <div class="field"><label>Uwagi</label><input type="text" name="notes" value="{{.C.Notes}}"></div>
-  <div class="form-actions"><button class="primary big">💾 Zapisz</button><a class="btn big" href="/prices">Anuluj</a></div>
+  <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="/prices">Anuluj</a></div>
 </form>
 {{if .C.ID}}<form method="post" action="/prices/{{.C.ID}}/delete" data-confirm="Usunąć ten cennik? Pojazdy, które go używały, zostaną bez domyślnego cennika. Istniejące wypożyczenia się nie zmienią."><button class="danger">Usuń</button></form>{{end}}
 {{end}}

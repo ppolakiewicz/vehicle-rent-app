@@ -8,7 +8,7 @@
   </div>
   <div class="field"><label>Uwagi</label><input type="text" name="notes" value="{{.E.Notes}}"></div>
   <label class="check"><input type="checkbox" name="active" value="1" {{if .E.Active}}checked{{end}}> Aktywne (można dodawać do wypożyczeń)</label>
-  <div class="form-actions"><button class="primary big">💾 Zapisz</button><a class="btn big" href="/equipment">Anuluj</a></div>
+  <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="/equipment">Anuluj</a></div>
 </form>
 {{if .E.ID}}<form method="post" action="/equipment/{{.E.ID}}/delete" data-confirm="Usunąć to wyposażenie?"><button class="danger">Usuń</button></form>{{end}}
 {{end}}

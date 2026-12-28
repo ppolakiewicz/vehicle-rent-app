@@ -1,5 +1,5 @@
 {{define "content"}}
-<div class="head"><h1>Klienci</h1><a class="btn primary" href="/customers/new">＋ Dodaj klienta</a></div>
+<div class="head"><h1>Klienci</h1><a class="btn primary" href="/customers/new">{{template "icon" "plus"}} Dodaj klienta</a></div>
 <form class="searchbar" method="get" action="/customers">
   <input type="search" name="q" value="{{.Q}}" placeholder="Szukaj: nazwisko, firma, NIP, PESEL, telefon…" autofocus
     hx-get="/customers" hx-trigger="input changed delay:300ms" hx-target="#rows" hx-include="this">

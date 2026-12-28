@@ -1,12 +1,12 @@
 {{define "content"}}
 <div class="head"><h1>{{.C.Name}}</h1>
   <div class="actions">
-    <a class="btn primary" href="/rentals/new?customer={{.C.ID}}">＋ Nowe wypożyczenie</a>
-    <a class="btn" href="/customers/{{.C.ID}}/edit">✏️ Edytuj</a>
+    <a class="btn primary" href="/rentals/new?customer={{.C.ID}}">{{template "icon" "plus"}} Nowe wypożyczenie</a>
+    <a class="btn" href="/customers/{{.C.ID}}/edit">{{template "icon" "pencil"}} Edytuj</a>
     <form method="post" action="/customers/{{.C.ID}}/delete" data-confirm="Usunąć klienta?"><button class="danger">Usuń</button></form>
   </div>
 </div>
-{{if .LicenseExpired}}<div class="warnbox">⚠ Prawo jazdy straciło ważność {{date .C.LicenseExpiry}}.</div>{{end}}
+{{if .LicenseExpired}}<div class="warnbox">{{template "icon" "triangle-alert"}} Prawo jazdy straciło ważność {{date .C.LicenseExpiry}}.</div>{{end}}
 <div class="grid">
   <div class="card">
     <h2>Dane</h2>

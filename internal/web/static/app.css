@@ -110,8 +110,8 @@ main { flex: 1; padding: 24px 32px 64px; min-width: 0; }
 /* buttons: the style shows how important one is, not the size */
 .btn, button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; min-height: 2.25rem; padding: 4px 16px; border-radius: 8px; border: 1px solid var(--control); background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
 .btn:hover, button:hover { background: var(--fill); text-decoration: none; }
-.btn.primary, button.primary, .btn.ok, button.ok { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.btn.primary:hover, button.primary:hover, .btn.ok:hover, button.ok:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.primary, button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.primary:hover, button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.danger, button.danger { color: var(--danger); }
 .btn.small, button.small { min-height: 2rem; padding: 2px 12px; font-size: 0.8125rem; line-height: 1.125rem; }
 
@@ -180,12 +180,14 @@ textarea { min-height: 72px; resize: vertical; }
 /* timeline */
 #timeline { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .vis-item { border-radius: 4px; font-size: 0.8125rem; cursor: pointer; }
-.vis-item.reserved { background: var(--st-reserved-bg); border-color: var(--st-reserved); color: var(--st-reserved); }
-.vis-item.issued { background: var(--st-issued-bg); border-color: var(--st-issued); color: var(--st-issued); }
-.vis-item.returned { background: var(--st-returned-bg); border-color: var(--st-returned); color: var(--st-returned); }
-.vis-item.overdue { background: var(--st-overdue-bg); border-color: var(--st-overdue); color: var(--st-overdue); }
-.vis-item.block { background: repeating-linear-gradient(45deg, var(--st-blocked-bg), var(--st-blocked-bg) 6px, var(--card) 6px, var(--card) 12px); border-color: var(--st-blocked); color: var(--st-blocked); }
-.vis-item.vis-selected { box-shadow: 0 0 0 2px var(--text); }
+/* #timeline: the library stylesheet is loaded after this file and paints a
+   selected item yellow; these rules must win so that the status colour stays */
+#timeline .vis-item.reserved { background: var(--st-reserved-bg); border-color: var(--st-reserved); color: var(--st-reserved); }
+#timeline .vis-item.issued { background: var(--st-issued-bg); border-color: var(--st-issued); color: var(--st-issued); }
+#timeline .vis-item.returned { background: var(--st-returned-bg); border-color: var(--st-returned); color: var(--st-returned); }
+#timeline .vis-item.overdue { background: var(--st-overdue-bg); border-color: var(--st-overdue); color: var(--st-overdue); }
+#timeline .vis-item.block { background: repeating-linear-gradient(45deg, var(--st-blocked-bg), var(--st-blocked-bg) 6px, var(--card) 6px, var(--card) 12px); border-color: var(--st-blocked); color: var(--st-blocked); }
+#timeline .vis-item.vis-selected { outline: 3px solid var(--text); outline-offset: 1px; }
 .vis-item .vis-item-content { padding: 4px 8px; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 1.125rem; margin: 8px 0 16px; color: var(--text-2); }
 .legend em { font-style: normal; flex-basis: 100%; }

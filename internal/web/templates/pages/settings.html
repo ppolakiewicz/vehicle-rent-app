@@ -30,7 +30,7 @@
         <div class="hint">Np. UM → UM/2026/0001</div></div>
     </div>
   </div>
-  <button class="primary big">💾 Zapisz ustawienia</button>
+  <button class="primary">Zapisz ustawienia</button>
 </form>
 
 <div class="card" style="margin-top:18px">
@@ -39,9 +39,9 @@
   <p class="hint">Kopia zapasowa robi się automatycznie przy każdym uruchomieniu programu (przechowywane jest 30 ostatnich).
     Warto co jakiś czas skopiować folder z kopiami na pendrive lub dysk w chmurze.</p>
   <div class="actions">
-    <form method="post" action="/settings/backup"><button>💾 Zrób kopię teraz</button></form>
-    <form method="post" action="/settings/open-folder"><input type="hidden" name="which" value="backup"><button>📂 Otwórz folder z kopiami</button></form>
-    <form method="post" action="/settings/open-folder"><input type="hidden" name="which" value="data"><button>📂 Otwórz folder z danymi</button></form>
+    <form method="post" action="/settings/backup"><button>Zrób kopię teraz</button></form>
+    <form method="post" action="/settings/open-folder"><input type="hidden" name="which" value="backup"><button>{{template "icon" "folder-open"}} Otwórz folder z kopiami</button></form>
+    <form method="post" action="/settings/open-folder"><input type="hidden" name="which" value="data"><button>{{template "icon" "folder-open"}} Otwórz folder z danymi</button></form>
   </div>
 </div>
 {{end}}

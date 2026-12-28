@@ -1,8 +1,8 @@
 {{define "content"}}
 <div class="head"><h1>{{.V.Name}}{{if not .V.Active}} <span class="badge st-cancelled">wycofany</span>{{end}}</h1>
   <div class="actions">
-    <a class="btn primary" href="/rentals/new?vehicle={{.V.ID}}">＋ Nowe wypożyczenie</a>
-    <a class="btn" href="/vehicles/{{.V.ID}}/edit">✏️ Edytuj</a>
+    <a class="btn primary" href="/rentals/new?vehicle={{.V.ID}}">{{template "icon" "plus"}} Nowe wypożyczenie</a>
+    <a class="btn" href="/vehicles/{{.V.ID}}/edit">{{template "icon" "pencil"}} Edytuj</a>
     <form method="post" action="/vehicles/{{.V.ID}}/delete" data-confirm="Usunąć pojazd?"><button class="danger">Usuń</button></form>
   </div>
 </div>
@@ -45,7 +45,7 @@
     <div class="field"><label>Od</label><input type="datetime-local" name="start_at" value="{{.BlockStart}}"></div>
     <div class="field"><label>Do</label><input type="datetime-local" name="end_at" value="{{.BlockEnd}}"></div>
     <div class="field"><label>Powód</label><input type="text" name="reason" placeholder="Serwis"></div>
-    <div class="field"><button class="primary">Dodaj blokadę</button></div>
+    <div class="field"><button>Dodaj blokadę</button></div>
   </form>
   {{if .Blocks}}
   <table class="list">

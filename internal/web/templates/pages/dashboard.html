@@ -1,6 +1,5 @@
 {{define "content"}}
 <div class="head"><h1>Pulpit</h1>
-  <div class="actions"><a class="btn primary big" href="/rentals/new">＋ Nowe wypożyczenie</a></div>
 </div>
 
 {{if .NoVehicles}}
@@ -22,7 +21,7 @@
 
 {{if .D.Overdue}}
 <div class="card" style="border-color:var(--st-overdue-bg)">
-  <h2 class="late">⚠ Spóźnione zwroty</h2>
+  <h2 class="late">{{template "icon" "triangle-alert"}} Spóźnione zwroty</h2>
   {{template "rental-table" .D.Overdue}}
 </div>
 {{end}}
@@ -34,7 +33,7 @@
       <div class="eq-row">
         <div class="name"><a href="/rentals/{{.ID}}"><b>{{.VehicleName}}</b></a><br><span class="muted">{{.CustomerName}} · {{dt .StartAt}}</span>
           {{if lt .StartAt $.Today}}<br><span class="late">termin wydania minął</span>{{end}}</div>
-        <a class="btn ok small" href="/rentals/{{.ID}}/issue">Wydaj</a>
+        <a class="btn small" href="/rentals/{{.ID}}/issue">Wydaj</a>
       </div>
     {{else}}<p class="muted">Brak wydań na dziś.</p>{{end}}
   </div>

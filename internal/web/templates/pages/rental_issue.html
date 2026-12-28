@@ -1,6 +1,6 @@
 {{define "content"}}
 <h1>{{.Title}}</h1>
-{{if .LicenseExpired}}<div class="warnbox">⚠ Prawo jazdy klienta jest ważne tylko do {{date .C.LicenseExpiry}}.</div>{{end}}
+{{if .LicenseExpired}}<div class="warnbox">{{template "icon" "triangle-alert"}} Prawo jazdy klienta jest ważne tylko do {{date .C.LicenseExpiry}}.</div>{{end}}
 <div class="info">{{.C.Name}} · <b>{{.V.Name}}</b> · {{dt .R.StartAt}} – {{dt .R.EndAt}}
   {{if not .C.LicenseNumber}}<br>Brak numeru prawa jazdy klienta – <a href="/customers/{{.C.ID}}/edit" target="_blank">uzupełnij dane klienta</a> przed drukiem umowy.{{end}}</div>
 <form method="post" class="card stack">
@@ -15,8 +15,8 @@
     <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="deposit_collected" value="1" {{if .R.DepositCollected}}checked{{end}}> Kaucja pobrana</label></div>
   </div>
   <div class="form-actions">
-    <button class="ok big">🔑 Wydaj pojazd</button>
-    <a class="btn big" href="/rentals/{{.R.ID}}">Anuluj</a>
+    <button class="primary">{{template "icon" "key-round"}} Wydaj pojazd</button>
+    <a class="btn" href="/rentals/{{.R.ID}}">Anuluj</a>
   </div>
 </form>
 {{end}}

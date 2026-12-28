@@ -11,26 +11,27 @@
 {{block "head" .}}{{end}}
 </head>
 <body>
+{{template "icons"}}
 <a class="skip" href="#main">Przejdź do treści</a>
 <nav class="side" aria-label="Menu główne">
   <div class="bar">
-    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-    <div class="brand">🚗 Wypożyczalnia</div>
-    <a href="/rentals/new" class="new new-top">＋ Nowe wypożyczenie</a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu">{{template "icon" "menu"}} Menu</button>
+    <div class="brand">{{template "icon" "car"}} Wypożyczalnia</div>
+    <a href="/rentals/new" class="new new-top">{{template "icon" "plus"}} Nowe wypożyczenie</a>
   </div>
   <div class="menu" id="menu">
-    <a href="/" {{if active .Path "/"}}class="on" aria-current="page"{{end}}>🏠 Pulpit</a>
-    <a href="/rentals/new" class="new">＋ Nowe wypożyczenie</a>
-    <a href="/calendar" {{if active .Path "/calendar"}}class="on" aria-current="page"{{end}}>📅 Kalendarz</a>
-    <a href="/search" {{if active .Path "/search"}}class="on" aria-current="page"{{end}}>🔍 Wolne pojazdy</a>
-    <a href="/rentals" {{if active .Path "/rentals"}}class="on" aria-current="page"{{end}}>📄 Wypożyczenia</a>
-    <a href="/customers" {{if active .Path "/customers"}}class="on" aria-current="page"{{end}}>👤 Klienci</a>
+    <a href="/" {{if active .Path "/"}}class="on" aria-current="page"{{end}}>{{template "icon" "house"}} Pulpit</a>
+    <a href="/rentals/new" class="new">{{template "icon" "plus"}} Nowe wypożyczenie</a>
+    <a href="/calendar" {{if active .Path "/calendar"}}class="on" aria-current="page"{{end}}>{{template "icon" "calendar-days"}} Kalendarz</a>
+    <a href="/search" {{if active .Path "/search"}}class="on" aria-current="page"{{end}}>{{template "icon" "calendar-search"}} Wolne pojazdy</a>
+    <a href="/rentals" {{if active .Path "/rentals"}}class="on" aria-current="page"{{end}}>{{template "icon" "file-text"}} Wypożyczenia</a>
+    <a href="/customers" {{if active .Path "/customers"}}class="on" aria-current="page"{{end}}>{{template "icon" "users"}} Klienci</a>
     <hr>
-    <a href="/vehicles" {{if active .Path "/vehicles"}}class="on" aria-current="page"{{end}}>🚙 Pojazdy</a>
-    <a href="/equipment" {{if active .Path "/equipment"}}class="on" aria-current="page"{{end}}>🧰 Wyposażenie</a>
-    <a href="/prices" {{if active .Path "/prices"}}class="on" aria-current="page"{{end}}>💰 Cennik</a>
-    <a href="/settings" {{if active .Path "/settings"}}class="on" aria-current="page"{{end}}>⚙️ Ustawienia</a>
-    <a href="/help" {{if active .Path "/help"}}class="on" aria-current="page"{{end}}>❓ Pomoc</a>
+    <a href="/vehicles" {{if active .Path "/vehicles"}}class="on" aria-current="page"{{end}}>{{template "icon" "car"}} Pojazdy</a>
+    <a href="/equipment" {{if active .Path "/equipment"}}class="on" aria-current="page"{{end}}>{{template "icon" "luggage"}} Wyposażenie</a>
+    <a href="/prices" {{if active .Path "/prices"}}class="on" aria-current="page"{{end}}>{{template "icon" "tags"}} Cennik</a>
+    <a href="/settings" {{if active .Path "/settings"}}class="on" aria-current="page"{{end}}>{{template "icon" "settings"}} Ustawienia</a>
+    <a href="/help" {{if active .Path "/help"}}class="on" aria-current="page"{{end}}>{{template "icon" "circle-question-mark"}} Pomoc</a>
     <div class="ver">wersja {{.Version}}</div>
   </div>
 </nav>

@@ -8,7 +8,7 @@ import (
 
 func TestMenuMarksCurrentPage(t *testing.T) {
 	s := newServer(t)
-	current := regexp.MustCompile(`<a [^>]*aria-current="page"[^>]*>([^<]*)</a>`)
+	current := regexp.MustCompile(`<a [^>]*aria-current="page"[^>]*>(.*?)</a>`)
 	for path, want := range map[string]string{
 		"/": "Pulpit", "/calendar": "Kalendarz", "/search": "Wolne pojazdy",
 		"/rentals": "Wypożyczenia", "/rentals/new": "Wypożyczenia", "/customers": "Klienci",
