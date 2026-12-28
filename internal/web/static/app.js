@@ -41,3 +41,20 @@ function updateShowWhen() {
 }
 document.addEventListener('change', updateShowWhen);
 document.addEventListener('DOMContentLoaded', updateShowWhen);
+
+// Narrow window: the "Menu" button opens and closes the list of pages.
+(function () {
+  var btn = document.querySelector('.menu-toggle');
+  if (!btn) return;
+  var nav = btn.closest('nav');
+  function set(open) {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
+    set(false);
+    btn.focus();
+  });
+})();

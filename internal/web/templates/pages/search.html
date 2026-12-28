@@ -14,7 +14,7 @@
         <label><input type="radio" name="billing" value="hour" {{if eq .Billing "hour"}}checked{{end}}> godzinowe</label>
       </div></div>
   </div>
-  <button class="primary">🔍 Szukaj</button>
+  <button class="primary">{{template "icon" "search"}} Szukaj</button>
 </form>
 {{with .Error}}<div class="alert">{{.}}</div>{{end}}
 {{if .Searched}}
@@ -24,7 +24,7 @@
   {{range .Results}}
     <tr><td><a href="/vehicles/{{.V.ID}}"><b>{{.V.Name}}</b></a></td><td>{{.V.Kind}}</td><td>{{if .V.CategoryName}}{{.V.CategoryName}}{{else}}<span class="muted">—</span>{{end}}</td>
       <td class="num">{{if .V.CategoryID}}<b>{{money .Quote.Gross}}</b><br><span class="muted">{{.Quote.Units}} {{(index .Quote.Lines 0).Unit}}, netto {{money .Quote.Net}}</span>{{else}}<span class="muted">cena do wpisania</span>{{end}}</td>
-      <td class="num"><a class="btn primary" href="{{.URL}}">Zarezerwuj</a></td></tr>
+      <td class="num"><a class="btn" href="{{.URL}}">Zarezerwuj</a></td></tr>
   {{else}}
     <tr><td colspan="5" class="empty">Brak wolnych pojazdów w tym terminie.</td></tr>
   {{end}}

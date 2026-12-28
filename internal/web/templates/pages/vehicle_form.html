@@ -25,6 +25,6 @@
   </div>
   <div class="field"><label>Uwagi</label><textarea name="notes">{{.V.Notes}}</textarea></div>
   <label class="check"><input type="checkbox" name="active" value="1" {{if .V.Active}}checked{{end}}> Pojazd aktywny (dostępny do wynajmu)</label>
-  <div class="form-actions"><button class="primary big">💾 Zapisz</button><a class="btn big" href="{{if .V.ID}}/vehicles/{{.V.ID}}{{else}}/vehicles{{end}}">Anuluj</a></div>
+  <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="{{if .V.ID}}/vehicles/{{.V.ID}}{{else}}/vehicles{{end}}">Anuluj</a></div>
 </form>
 {{end}}

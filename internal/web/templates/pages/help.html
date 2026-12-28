@@ -21,7 +21,7 @@
 <div id="help">
 
 <section class="help-group" id="start">
-  <h2>🚀 Pierwsze kroki</h2>
+  <h2>Pierwsze kroki</h2>
   <details class="help-item">
     <summary>Od czego zacząć – przygotowanie programu</summary>
     <div class="body">
@@ -39,7 +39,7 @@
     <summary>Uruchamianie i zamykanie programu</summary>
     <div class="body">
       <p>Program uruchamia się dwuklikiem w plik <b>wypozyczalnia.exe</b>. Otwiera się w osobnym oknie (korzysta z przeglądarki Microsoft Edge, ale wygląda jak zwykły program). Internet nie jest potrzebny.</p>
-      <p>Zamknięcie okna (✕) kończy program. Wszystko, co zapisałeś przyciskiem <b>Zapisz</b>, jest już w bazie – nie trzeba niczego dodatkowo zapisywać przed zamknięciem.</p>
+      <p>Zamknięcie okna (krzyżykiem w rogu) kończy program. Wszystko, co zapisałeś przyciskiem <b>Zapisz</b>, jest już w bazie – nie trzeba niczego dodatkowo zapisywać przed zamknięciem.</p>
       <p>Jeśli uruchomisz program drugi raz, gdy już działa, otworzy się po prostu kolejne okno tego samego programu.</p>
     </div>
   </details>
@@ -52,19 +52,19 @@
   <details class="help-item">
     <summary>Poruszanie się po programie</summary>
     <div class="body">
-      <p>Menu po lewej stronie prowadzi do wszystkich części programu. Niebieski przycisk <b>＋ Nowe wypożyczenie</b> jest zawsze pod ręką. Na listach (wypożyczenia, klienci, pojazdy) kliknij wiersz, aby zobaczyć szczegóły.</p>
+      <p>Menu po lewej stronie prowadzi do wszystkich części programu. W wąskim oknie menu otwiera przycisk <b>{{template "icon" "menu"}} Menu</b> na górze (zamyka je ten sam przycisk lub klawisz Esc). Niebieski przycisk <b>{{template "icon" "plus"}} Nowe wypożyczenie</b> jest zawsze pod ręką. Na listach (wypożyczenia, klienci, pojazdy) kliknij wiersz, aby zobaczyć szczegóły.</p>
       <p>Zielony pasek na górze strony potwierdza wykonaną operację (np. „Zapisano klienta”). Czerwone komunikaty przy polach formularza mówią, co trzeba poprawić.</p>
     </div>
   </details>
 </section>
 
 <section class="help-group" id="wypozyczenia">
-  <h2>📄 Wypożyczenia</h2>
+  <h2>Wypożyczenia</h2>
   <details class="help-item">
     <summary>Jak zrobić nową rezerwację</summary>
     <div class="body">
       <ol>
-        <li>Kliknij <b>＋ Nowe wypożyczenie</b>.</li>
+        <li>Kliknij <b>{{template "icon" "plus"}} Nowe wypożyczenie</b>.</li>
         <li><b>Klient</b> – wybierz z listy (pole „Szukaj klienta” zawęża listę po nazwisku, firmie lub telefonie) albo rozwiń „Nowy klient” i wpisz imię, nazwisko i telefon.</li>
         <li><b>Pojazd i termin</b> – wybierz pojazd, datę i godzinę od–do oraz sposób rozliczenia: za doby albo za godziny.</li>
         <li><b>Limit kilometrów</b> – wpisz, jeśli obowiązuje; puste pole oznacza brak limitu.</li>
@@ -80,8 +80,8 @@
     <summary>Wycena na żywo i sprawdzanie dostępności</summary>
     <div class="body">
       <p>Podczas wypełniania formularza po prawej stronie na bieżąco widać wycenę: najem, wyposażenie, sumę netto, VAT i kwotę brutto do zapłaty oraz kaucję.</p>
-      <p>Program od razu sprawdza, czy pojazd jest wolny. Czerwony komunikat <b>⛔ Pojazd zajęty</b> pokazuje, które wypożyczenie lub blokada serwisowa koliduje z terminem. Podobnie <b>⛔ brak wyposażenia</b> oznacza, że w tym czasie wszystkie sztuki są już wypożyczone. Takiej rezerwacji nie da się zapisać – zmień termin, pojazd albo liczbę sztuk.</p>
-      <p>Zielony komunikat <b>✔ Pojazd dostępny</b> oznacza, że można zapisywać.</p>
+      <p>Program od razu sprawdza, czy pojazd jest wolny. Czerwony komunikat <b>{{template "icon" "ban"}} Pojazd zajęty</b> pokazuje, które wypożyczenie lub blokada serwisowa koliduje z terminem. Podobnie <b>{{template "icon" "ban"}} brak wyposażenia</b> oznacza, że w tym czasie wszystkie sztuki są już wypożyczone. Takiej rezerwacji nie da się zapisać – zmień termin, pojazd albo liczbę sztuk.</p>
+      <p>Zielony komunikat <b>{{template "icon" "circle-check"}} Pojazd dostępny</b> oznacza, że można zapisywać.</p>
     </div>
   </details>
   <details class="help-item">
@@ -101,7 +101,7 @@
     <summary>Wydanie pojazdu klientowi</summary>
     <div class="body">
       <ol>
-        <li>Otwórz rezerwację (np. z Pulpitu – „Do wydania dziś”) i kliknij <b>🔑 Wydaj pojazd</b>.</li>
+        <li>Otwórz rezerwację (np. z Pulpitu – „Do wydania dziś”) i kliknij <b>{{template "icon" "key-round"}} Wydaj pojazd</b>.</li>
         <li>Sprawdź datę i godzinę wydania, stan licznika (podpowiadany z ostatniego zwrotu) i poziom paliwa.</li>
         <li>Opisz stan pojazdu i istniejące uszkodzenia, np. „rysa na tylnym zderzaku”.</li>
         <li>Wpisz kwotę kaucji i zaznacz <b>Kaucja pobrana</b>.</li>
@@ -114,19 +114,19 @@
     <summary>Zwrot pojazdu i rozliczenie</summary>
     <div class="body">
       <ol>
-        <li>Otwórz wypożyczenie i kliknij <b>↩ Przyjmij zwrot</b>.</li>
+        <li>Otwórz wypożyczenie i kliknij <b>{{template "icon" "undo-2"}} Przyjmij zwrot</b>.</li>
         <li>Wpisz datę i godzinę zwrotu, stan licznika, poziom paliwa i ewentualne nowe uszkodzenia.</li>
         <li>Jeśli pobrano kaucję – wpisz, ile oddajesz klientowi. Gdy zatrzymujesz część (np. za szkodę lub brak paliwa), wpisz mniejszą kwotę i opisz powód w uwagach.</li>
         <li>Po prawej stronie zobaczysz końcowe rozliczenie – razem z dopłatą za przekroczony limit kilometrów i za spóźnienie.</li>
         <li>Kliknij <b>Zapisz zwrot</b>. Przebieg pojazdu zaktualizuje się automatycznie.</li>
       </ol>
-      <p>Pomyłkę w zwrocie można poprawić przyciskiem <b>✏️ Popraw zwrot</b> na stronie wypożyczenia.</p>
+      <p>Pomyłkę w zwrocie można poprawić przyciskiem <b>{{template "icon" "pencil"}} Popraw zwrot</b> na stronie wypożyczenia.</p>
     </div>
   </details>
   <details class="help-item">
     <summary>Przedłużenie najmu i późny zwrot</summary>
     <div class="body">
-      <p><b>Przedłużenie:</b> otwórz wypożyczenie, kliknij <b>✏️ Edytuj</b> i zmień datę „Do”. Program sprawdzi, czy pojazd nie jest w tym czasie zarezerwowany przez kogoś innego, i przeliczy cenę.</p>
+      <p><b>Przedłużenie:</b> otwórz wypożyczenie, kliknij <b>{{template "icon" "pencil"}} Edytuj</b> i zmień datę „Do”. Program sprawdzi, czy pojazd nie jest w tym czasie zarezerwowany przez kogoś innego, i przeliczy cenę.</p>
       <p><b>Późny zwrot:</b> jeśli pojazd wróci później niż planowano, przy zwrocie liczony jest faktyczny czas najmu – doliczane są kolejne doby (z uwzględnieniem tolerancji) lub godziny. Wcześniejszy zwrot nie obniża ceny – liczony jest planowany termin.</p>
     </div>
   </details>
@@ -141,7 +141,7 @@
 </section>
 
 <section class="help-group" id="rozliczenia">
-  <h2>💰 Rozliczenia i ceny</h2>
+  <h2>Rozliczenia i ceny</h2>
   <details class="help-item">
     <summary>Rozliczenie za doby i za godziny</summary>
     <div class="body">
@@ -178,13 +178,13 @@
       <p>Każde wypożyczenie ma <b>własne ceny</b>, widoczne w formularzu w sekcji <b>3. Ceny (netto)</b>: cena za dobę (albo za godzinę – zależnie od sposobu rozliczenia), za kilometr ponad limit i kaucja. Przy wyposażeniu jest też cena za sztukę.</p>
       <p><b>Cennik jest tylko podpowiedzią.</b> Gdy wybierzesz pojazd z przypisanym cennikiem, jego ceny wpiszą się same. Możesz też wybrać dowolny cennik z listy „Wczytaj ceny z cennika” albo po prostu wpisać ceny ręcznie – np. cenę promocyjną lub uzgodnioną z klientem.</p>
       <p>Ceny wpisane ręcznie nie zostaną nadpisane, gdy zmienisz pojazd. Aby wrócić do cen z cennika, wybierz go z listy.</p>
-      <p>Zmiana lub usunięcie cennika <b>nie zmienia</b> istniejących wypożyczeń. Ceny wypożyczenia zmienisz tylko w jego edycji (✏️ Edytuj).</p>
+      <p>Zmiana lub usunięcie cennika <b>nie zmienia</b> istniejących wypożyczeń. Ceny wypożyczenia zmienisz tylko w jego edycji ({{template "icon" "pencil"}} Edytuj).</p>
     </div>
   </details>
 </section>
 
 <section class="help-group" id="kalendarz">
-  <h2>📅 Kalendarz i wolne pojazdy</h2>
+  <h2>Kalendarz i wolne pojazdy</h2>
   <details class="help-item">
     <summary>Kalendarz – oś czasu wszystkich pojazdów</summary>
     <div class="body">
@@ -206,7 +206,7 @@
 </section>
 
 <section class="help-group" id="pulpit">
-  <h2>🏠 Pulpit</h2>
+  <h2>Pulpit</h2>
   <details class="help-item">
     <summary>Co pokazuje Pulpit</summary>
     <div class="body">
@@ -222,11 +222,11 @@
 </section>
 
 <section class="help-group" id="pojazdy">
-  <h2>🚙 Pojazdy</h2>
+  <h2>Pojazdy</h2>
   <details class="help-item">
     <summary>Dodawanie i edycja pojazdu</summary>
     <div class="body">
-      <p>W <a href="/vehicles">Pojazdach</a> kliknij <b>＋ Dodaj pojazd</b>. Wymagane są tylko typ i marka. Możesz przypisać <b>domyślny cennik</b> – jego ceny podpowiedzą się przy wypożyczeniu tego pojazdu. Pozostałe dane (model, numer rejestracyjny, VIN, rok, kolor, przebieg) są dla porządku i trafiają na umowę.</p>
+      <p>W <a href="/vehicles">Pojazdach</a> kliknij <b>{{template "icon" "plus"}} Dodaj pojazd</b>. Wymagane są tylko typ i marka. Możesz przypisać <b>domyślny cennik</b> – jego ceny podpowiedzą się przy wypożyczeniu tego pojazdu. Pozostałe dane (model, numer rejestracyjny, VIN, rok, kolor, przebieg) są dla porządku i trafiają na umowę.</p>
       <p>Wpisz też daty <b>przeglądu</b>, <b>OC</b> i <b>AC</b> – program przypomni o nich na Pulpicie.</p>
       <p>Przebieg aktualizuje się sam po każdym zwrocie pojazdu.</p>
     </div>
@@ -247,11 +247,11 @@
 </section>
 
 <section class="help-group" id="klienci">
-  <h2>👤 Klienci</h2>
+  <h2>Klienci</h2>
   <details class="help-item">
     <summary>Dodawanie klienta – osoba prywatna lub firma</summary>
     <div class="body">
-      <p>W <a href="/customers">Klientach</a> kliknij <b>＋ Dodaj klienta</b> i wybierz <b>Osoba prywatna</b> lub <b>Firma</b>. Dla firmy podaj nazwę i NIP oraz osobę, która podpisuje umowę.</p>
+      <p>W <a href="/customers">Klientach</a> kliknij <b>{{template "icon" "plus"}} Dodaj klienta</b> i wybierz <b>Osoba prywatna</b> lub <b>Firma</b>. Dla firmy podaj nazwę i NIP oraz osobę, która podpisuje umowę.</p>
       <p>Na umowę trafiają: imię i nazwisko, adres, PESEL, numer dowodu lub paszportu, numer prawa jazdy i telefon – warto je uzupełnić przed wydaniem pojazdu.</p>
       <p>Klienta można też dodać skrótowo w formularzu wypożyczenia („Nowy klient”), a resztę danych uzupełnić później.</p>
     </div>
@@ -260,7 +260,7 @@
     <summary>Wyszukiwanie klienta i historia wypożyczeń</summary>
     <div class="body">
       <p>Pole wyszukiwania na liście klientów szuka po imieniu, nazwisku, nazwie firmy, NIP, PESEL, telefonie, e-mailu i numerze dokumentu – wyniki zmieniają się w trakcie pisania.</p>
-      <p>Strona klienta pokazuje jego dane, liczbę i łączną wartość wypożyczeń oraz pełną historię. Przycisk <b>＋ Nowe wypożyczenie</b> tworzy rezerwację z tym klientem.</p>
+      <p>Strona klienta pokazuje jego dane, liczbę i łączną wartość wypożyczeń oraz pełną historię. Przycisk <b>{{template "icon" "plus"}} Nowe wypożyczenie</b> tworzy rezerwację z tym klientem.</p>
     </div>
   </details>
   <details class="help-item">
@@ -278,7 +278,7 @@
 </section>
 
 <section class="help-group" id="wyposazenie">
-  <h2>🧰 Wyposażenie i cennik</h2>
+  <h2>Wyposażenie i cennik</h2>
   <details class="help-item">
     <summary>Wyposażenie dodatkowe (fotelik, bagażnik…)</summary>
     <div class="body">
@@ -298,11 +298,11 @@
 </section>
 
 <section class="help-group" id="wydruki">
-  <h2>🖨 Umowa i protokół</h2>
+  <h2>Umowa i protokół</h2>
   <details class="help-item">
     <summary>Drukowanie umowy najmu i protokołu</summary>
     <div class="body">
-      <p>Na stronie wypożyczenia kliknij <b>🖨 Umowa</b> lub <b>🖨 Protokół</b> (protokół jest dostępny po wydaniu pojazdu). Dokument otworzy się w nowym oknie – kliknij <b>Drukuj / zapisz PDF</b>.</p>
+      <p>Na stronie wypożyczenia kliknij <b>{{template "icon" "printer"}} Umowa</b> lub <b>{{template "icon" "printer"}} Protokół</b> (protokół jest dostępny po wydaniu pojazdu). Dokument otworzy się w nowym oknie – kliknij <b>Drukuj / zapisz PDF</b>.</p>
       <p>Aby zapisać PDF zamiast drukować, w oknie drukowania wybierz drukarkę <b>Zapisz jako PDF</b> (lub „Microsoft Print to PDF”).</p>
       <p><b>Umowa</b> zawiera strony, pojazd, wyposażenie, okres najmu, limit km, rozliczenie z VAT, kaucję i warunki najmu. <b>Protokół</b> ma część wydania (licznik, paliwo, stan) i część zwrotu – przed zwrotem pola zwrotu są puste do ręcznego wypełnienia.</p>
     </div>
@@ -317,7 +317,7 @@
 </section>
 
 <section class="help-group" id="dane">
-  <h2>💾 Dane, kopie zapasowe i aktualizacje</h2>
+  <h2>Dane, kopie zapasowe i aktualizacje</h2>
   <details class="help-item">
     <summary>Gdzie są zapisane dane</summary>
     <div class="body">
@@ -327,13 +327,13 @@
         <li><b>kopie</b> – kopie zapasowe,</li>
         <li><b>dziennik.log</b> – dziennik programu, przydatny przy zgłaszaniu błędów.</li>
       </ul>
-      <p>Folder otworzysz przyciskiem <b>📂 Otwórz folder z danymi</b> w <a href="/settings">Ustawieniach</a>.</p>
+      <p>Folder otworzysz przyciskiem <b>{{template "icon" "folder-open"}} Otwórz folder z danymi</b> w <a href="/settings">Ustawieniach</a>.</p>
     </div>
   </details>
   <details class="help-item">
     <summary>Kopie zapasowe</summary>
     <div class="body">
-      <p>Program robi kopię bazy <b>automatycznie przy każdym uruchomieniu</b> i przechowuje 30 ostatnich. Kopię na żądanie zrobisz przyciskiem <b>💾 Zrób kopię teraz</b> w Ustawieniach.</p>
+      <p>Program robi kopię bazy <b>automatycznie przy każdym uruchomieniu</b> i przechowuje 30 ostatnich. Kopię na żądanie zrobisz przyciskiem <b>Zrób kopię teraz</b> w Ustawieniach.</p>
       <p>Kopie leżą na tym samym dysku – przy awarii komputera przepadną razem z bazą. <b>Co jakiś czas skopiuj folder „kopie” na pendrive lub do chmury</b> (np. OneDrive, Google Drive).</p>
     </div>
   </details>
@@ -357,13 +357,13 @@
   <details class="help-item">
     <summary>Aktualizacja do nowej wersji</summary>
     <div class="body">
-      <p>Pobierz nowy plik <b>wypozyczalnia.exe</b>, zamknij program i zastąp nim stary plik. Dane zostają – przy pierwszym uruchomieniu nowa wersja sama dostosuje bazę (i wcześniej zrobi kopię zapasową). Numer wersji widać na dole menu po lewej.</p>
+      <p>Pobierz nowy plik <b>wypozyczalnia.exe</b>, zamknij program i zastąp nim stary plik. Dane zostają – przy pierwszym uruchomieniu nowa wersja sama dostosuje bazę (i wcześniej zrobi kopię zapasową). Numer wersji widać na dole menu (w wąskim oknie po kliknięciu przycisku <b>Menu</b>).</p>
     </div>
   </details>
 </section>
 
 <section class="help-group" id="problemy">
-  <h2>🛠 Problemy</h2>
+  <h2>Problemy</h2>
   <details class="help-item">
     <summary>Program się nie otwiera</summary>
     <div class="body">
@@ -391,7 +391,7 @@
     <summary>Wycena wydaje się zła</summary>
     <div class="body">
       <p>Jeśli wycena pokazuje 0 zł za najem, nie wpisano ceny – uzupełnij ją albo wczytaj z cennika.</p>
-      <p>Sprawdź: sposób rozliczenia (doby czy godziny), dokładne godziny od–do (każda rozpoczęta doba/godzina się liczy), tolerancję i stawkę VAT w Ustawieniach oraz ceny w sekcji „Ceny” wypożyczenia (✏️ Edytuj). Pamiętaj, że zmiana cennika nie zmienia cen w już zapisanych wypożyczeniach.</p>
+      <p>Sprawdź: sposób rozliczenia (doby czy godziny), dokładne godziny od–do (każda rozpoczęta doba/godzina się liczy), tolerancję i stawkę VAT w Ustawieniach oraz ceny w sekcji „Ceny” wypożyczenia ({{template "icon" "pencil"}} Edytuj). Pamiętaj, że zmiana cennika nie zmienia cen w już zapisanych wypożyczeniach.</p>
     </div>
   </details>
 </div>

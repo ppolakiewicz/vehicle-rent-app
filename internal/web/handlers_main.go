@@ -102,7 +102,7 @@ func (s *Server) calendarData(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		out.Items = append(out.Items, calItem{
-			ID: "b" + strconv.FormatInt(b.ID, 10), Group: b.VehicleID, Content: "⛔ " + b.Reason,
+			ID: "b" + strconv.FormatInt(b.ID, 10), Group: b.VehicleID, Content: "Blokada: " + b.Reason,
 			Title: "Blokada: " + b.Reason + " · " + core.HumanDT(b.StartAt) + " – " + core.HumanDT(b.EndAt),
 			Start: b.StartAt, End: b.EndAt, ClassName: "block", URL: "/vehicles/" + strconv.FormatInt(b.VehicleID, 10),
 		})

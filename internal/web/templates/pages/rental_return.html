@@ -16,8 +16,8 @@
         {{template "err" .Errors.deposit_returned}}<div class="hint">Jeśli zatrzymujesz część kaucji (np. za szkodę), wpisz mniejszą kwotę i opisz powód w uwagach.</div></div>
       {{else}}<input type="hidden" name="deposit_returned" value="0">{{end}}
       <div class="form-actions">
-        <button class="ok big" type="submit">✔ Zapisz zwrot</button>
-        <a class="btn big" href="/rentals/{{.R.ID}}">Anuluj</a>
+        <button class="primary" type="submit">Zapisz zwrot</button>
+        <a class="btn" href="/rentals/{{.R.ID}}">Anuluj</a>
       </div>
     </div>
     <div class="card" id="settlement">{{template "settlement" .}}</div>
