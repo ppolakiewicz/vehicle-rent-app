@@ -95,7 +95,7 @@ func TestColoursOnlyInTokens(t *testing.T) {
 // A status background is too pale to be seen as a frame: borders and outlines
 // use the status colour itself.
 func TestFramesDoNotUseStatusBackgrounds(t *testing.T) {
-	frame := regexp.MustCompile(`(?:border|outline)[\w-]*\s*:[^;"{}]*var\(--st-[\w-]+-bg\)`)
+	frame := regexp.MustCompile(`(?:border|outline)[\w-]*\s*:[^;"{}]*var\(--st-[\w-]+-bg\s*[,)]`)
 	fs.WalkDir(assets, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || strings.HasPrefix(path, "static/vendor/") || strings.HasSuffix(path, ".png") {
 			return err

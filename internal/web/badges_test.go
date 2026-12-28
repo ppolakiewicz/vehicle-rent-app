@@ -97,3 +97,24 @@ func testOnePrimaryButtonWithWorkForToday(t *testing.T) {
 		}
 	}
 }
+
+// The Help promises a red frame around the late returns on the dashboard.
+func TestOverdueCardHasRedFrame(t *testing.T) {
+	s := sampleData(t)
+	for _, st := range []struct {
+		path string
+		form url.Values
+	}{
+		{"/vehicles", url.Values{"kind": {"Quad"}, "make": {"CF Moto"}, "category_id": {"1"}, "active": {"1"}}},
+		{"/rentals", url.Values{"customer_id": {"1"}, "vehicle_id": {"4"}, "start_at": {"2020-01-01T10:00"}, "end_at": {"2020-01-02T10:00"}, "billing": {"day"}, "day_rate": {"150"}}},
+		{"/rentals/4/issue", url.Values{"issued_at": {"2020-01-01T10:00"}, "mileage_out": {"100"}, "fuel_out": {"Pełny"}, "deposit": {"0"}}},
+	} {
+		if w := do(s, "POST", st.path, st.form); w.Code != 303 {
+			t.Fatalf("POST %s: %d", st.path, w.Code)
+		}
+	}
+	body := do(s, "GET", "/", nil).Body.String()
+	if !regexp.MustCompile(`<div class="card" style="border-color:var\(--st-overdue\)">\s*<h2 class="late">.*Spóźnione zwroty</h2>`).MatchString(body) {
+		t.Error("dashboard: the late returns card has no frame in the overdue colour")
+	}
+}
