@@ -13,7 +13,18 @@ jobs:
     container:
       image: golang:1.26-bookworm
     steps:
-      - uses: https://code.forgejo.org/actions/checkout@v4
+      # The Go image has no node, so actions/checkout cannot run in it - the job fetches with git.
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          SHA: ${{ github.sha }}
+        run: |
+          auth=$(printf 'ci:%s' "$TOKEN" | base64 -w0)
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git -c http.extraHeader="Authorization: basic $auth" fetch -q --depth 1 "$REPO_URL" "$SHA"
+          git checkout -q --detach "$SHA"
       - run: go vet ./...
       - run: go test ./...
       - name: Windows build check
