@@ -52,12 +52,15 @@ summary { cursor: pointer; }
 /* icons (SVG symbols) */
 .icon { width: 1.125em; height: 1.125em; flex: none; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* focus: inside containers that clip (tables, help items, main) the ring is drawn inwards */
+/* focus: inside containers that clip (tables, help items) the ring is drawn inwards */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Tab also stops on the picker button inside a date field; the field itself
    does not match :focus-visible then */
 input[type=date]:focus-within, input[type=datetime-local]:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-table.list :focus-visible, details.help-item summary:focus-visible, main:focus-visible { outline-offset: -3px; }
+table.list :focus-visible, details.help-item summary:focus-visible { outline-offset: -3px; }
+/* main takes focus only as the target of the skip link (or after a click into
+   it); it is not a control, so no ring around the whole page */
+main:focus-visible { outline: none; }
 
 .skip { position: absolute; left: 8px; top: -100px; z-index: 20; background: var(--card); border: 1px solid var(--control); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
 .skip:focus { top: 8px; }
