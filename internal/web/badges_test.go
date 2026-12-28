@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"vehicle-rent-app/internal/core"
 )
@@ -38,6 +40,14 @@ func TestStatusBadgesDiffer(t *testing.T) {
 // The dashboard with work for today and the forms for new records also have at
 // most one primary button.
 func TestOnePrimaryButtonWithWorkForToday(t *testing.T) {
+	// The dashboard splits rentals by the current minute and day, so the test
+	// runs on the fake clock of a synctest bubble, which stands still.
+	synctest.Test(t, testOnePrimaryButtonWithWorkForToday)
+}
+
+func testOnePrimaryButtonWithWorkForToday(t *testing.T) {
+	// the bubble starts at midnight UTC: move to noon, far from a day boundary
+	time.Sleep(time.Until(time.Date(2000, 1, 3, 12, 0, 0, 0, time.Local)))
 	s := sampleData(t)
 	today := core.Now()
 	for _, v := range []string{"1", "2"} {
