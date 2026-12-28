@@ -170,7 +170,7 @@ textarea { min-height: 72px; resize: vertical; }
 .eq-row .name { flex: 1; }
 .eq-row input { width: 80px; }
 .quote-box { position: sticky; top: 16px; }
-.quote-table { font-variant-numeric: tabular-nums; }
+.quote-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .quote-table td { padding: 4px 0; }
 .quote-table td.num { padding-left: 12px; }
 .quote-table tr.total td { border-top: 2px solid var(--line); font-weight: 600; padding-top: 8px; }
