@@ -20,7 +20,7 @@
 </div>
 
 {{if .D.Overdue}}
-<div class="card" style="border-color:var(--st-overdue-bg)">
+<div class="card" style="border-color:var(--st-overdue)">
   <h2 class="late">{{template "icon" "triangle-alert"}} Spóźnione zwroty</h2>
   {{template "rental-table" .D.Overdue}}
 </div>

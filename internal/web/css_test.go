@@ -1,6 +1,7 @@
 package web
 
 import (
+	"io/fs"
 	"math"
 	"regexp"
 	"strconv"
@@ -89,4 +90,20 @@ func TestColoursOnlyInTokens(t *testing.T) {
 			t.Errorf("app.css: colour outside :root: %q in %q", m, strings.TrimSpace(line))
 		}
 	}
+}
+
+// A status background is too pale to be seen as a frame: borders and outlines
+// use the status colour itself.
+func TestFramesDoNotUseStatusBackgrounds(t *testing.T) {
+	frame := regexp.MustCompile(`(?:border|outline)[\w-]*\s*:[^;"{}]*var\(--st-[\w-]+-bg\)`)
+	fs.WalkDir(assets, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || strings.HasPrefix(path, "static/vendor/") || strings.HasSuffix(path, ".png") {
+			return err
+		}
+		b, err := assets.ReadFile(path)
+		for _, m := range frame.FindAllString(string(b), -1) {
+			t.Errorf("%s: %s", path, m)
+		}
+		return err
+	})
 }
