@@ -44,3 +44,18 @@ func TestLayoutSkipLinkAndVersionedAssets(t *testing.T) {
 		}
 	}
 }
+
+// The program follows the colour mode of Windows: the help says where to set
+// it, in one entry, which the search then finds by "ciemny".
+func TestHelpExplainsDarkMode(t *testing.T) {
+	_, entry, ok := strings.Cut(do(newServer(t), "GET", "/help", nil).Body.String(), "<summary>Uruchamianie i zamykanie programu</summary>")
+	if !ok {
+		t.Fatal("help: no entry about starting the program")
+	}
+	entry, _, _ = strings.Cut(entry, "</details>")
+	for _, want := range []string{"ciemny", "ustawień Windows", "Ustawienia → Personalizacja → Kolory"} {
+		if !strings.Contains(entry, want) {
+			t.Errorf("help: entry about starting the program lacks %q", want)
+		}
+	}
+}

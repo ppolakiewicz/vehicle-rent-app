@@ -42,6 +42,8 @@ function updateShowWhen() {
 }
 document.addEventListener('change', updateShowWhen);
 document.addEventListener('DOMContentLoaded', updateShowWhen);
+// after "Back" the browser restores the radios later and without "change"
+window.addEventListener('pageshow', updateShowWhen);
 
 // A form sent back with errors: tie each message to its field and put the focus
 // in the first field which can be corrected, else on the message at the top.
