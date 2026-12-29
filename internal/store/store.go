@@ -338,6 +338,7 @@ const rentalCols = `r.id, r.number, r.customer_id,
 	CASE WHEN cu.kind = 'company' AND cu.company_name <> '' THEN cu.company_name ELSE trim(cu.last_name || ' ' || cu.first_name) END,
 	r.vehicle_id,
 	trim(v.make || ' ' || v.model) || CASE WHEN v.reg_number <> '' THEN ' (' || v.reg_number || ')' ELSE '' END,
+	v.reg_number,
 	r.start_at, r.end_at, r.billing, r.km_limit, r.status, r.hour_rate, r.day_rate, r.km_rate, r.vat_rate, r.tolerance_minutes,
 	r.deposit, r.deposit_collected, r.deposit_returned, r.issued_at, r.mileage_out, r.fuel_out, r.condition_out,
 	r.returned_at, r.mileage_in, r.fuel_in, r.condition_in, r.notes, r.created_at`
@@ -348,7 +349,7 @@ func scanRental(sc interface{ Scan(...any) error }) (Rental, error) {
 	var r Rental
 	var kmLimit, mOut, mIn sql.NullInt64
 	var depCollected int
-	err := sc.Scan(&r.ID, &r.Number, &r.CustomerID, &r.CustomerName, &r.VehicleID, &r.VehicleName,
+	err := sc.Scan(&r.ID, &r.Number, &r.CustomerID, &r.CustomerName, &r.VehicleID, &r.VehicleName, &r.VehicleReg,
 		&r.StartAt, &r.EndAt, &r.Billing, &kmLimit, &r.Status, &r.HourRate, &r.DayRate, &r.KmRate, &r.VATRate, &r.ToleranceMinutes,
 		&r.Deposit, &depCollected, &r.DepositReturned, &r.IssuedAt, &mOut, &r.FuelOut, &r.ConditionOut,
 		&r.ReturnedAt, &mIn, &r.FuelIn, &r.ConditionIn, &r.Notes, &r.CreatedAt)
@@ -609,9 +610,10 @@ func (s *Store) AvailableVehicles(start, end, kind string, bufferMin int) ([]Veh
 
 // EquipmentShortage describes equipment that is not available in a period.
 type EquipmentShortage struct {
-	Name      string
-	Requested int64
-	Available int64
+	EquipmentID int64
+	Name        string
+	Requested   int64
+	Available   int64
 }
 
 // EquipmentAvailable returns how many pieces of each equipment are free in
@@ -675,7 +677,8 @@ func (s *Store) EquipmentAvailable(start, end string, excludeRental int64) (map[
 // Reminder is an upcoming or overdue vehicle date (inspection, insurance).
 type Reminder struct {
 	VehicleID int64
-	Vehicle   string
+	Vehicle   string // name with the registration number
+	Reg       string
 	What      string
 	Due       string
 	Overdue   bool
@@ -694,7 +697,7 @@ func (s *Store) Reminders(days int) ([]Reminder, error) {
 	for _, v := range vs {
 		for _, d := range []struct{ what, due string }{{"Przegląd techniczny", v.InspectionDue}, {"Ubezpieczenie OC", v.OCDue}, {"Ubezpieczenie AC", v.ACDue}} {
 			if d.due != "" && d.due <= limit {
-				out = append(out, Reminder{VehicleID: v.ID, Vehicle: v.Name(), What: d.what, Due: d.due, Overdue: d.due < todayS})
+				out = append(out, Reminder{VehicleID: v.ID, Vehicle: v.Name(), Reg: v.RegNumber, What: d.what, Due: d.due, Overdue: d.due < todayS})
 			}
 		}
 	}

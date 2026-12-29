@@ -1,28 +1,30 @@
 {{define "content"}}
 <h1>{{if .C.ID}}Edycja klienta{{else}}Nowy klient{{end}}</h1>
-<form method="post" action="{{if .C.ID}}/customers/{{.C.ID}}{{else}}/customers{{end}}" class="card stack">
+{{template "form-errors" .Errors}}
+<form method="post" action="{{if .C.ID}}/customers/{{.C.ID}}{{else}}/customers{{end}}" class="card stack record">
+  <div class="field" role="group" aria-labelledby="f-kind-label"><span class="group-label" id="f-kind-label">Rodzaj klienta</span>
   <div class="radios">
     <label><input type="radio" name="kind" value="person" {{if ne .C.Kind "company"}}checked{{end}}> Osoba prywatna</label>
     <label><input type="radio" name="kind" value="company" {{if eq .C.Kind "company"}}checked{{end}}> Firma</label>
-  </div>
+  </div></div>
   <div class="row" data-show-when="kind=company">
-    <div class="field"><label>Nazwa firmy</label><input type="text" name="company_name" value="{{.C.CompanyName}}">{{template "err" .Errors.company_name}}</div>
-    <div class="field"><label>NIP</label><input type="text" name="nip" value="{{.C.NIP}}"></div>
+    <div class="field"><label for="f-company_name">Nazwa firmy <span class="req" data-show-when="kind=company"{{if ne .C.Kind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-company_name" name="company_name" value="{{.C.CompanyName}}">{{template "err" .Errors.company_name}}</div>
+    <div class="field"><label for="f-nip">NIP</label><input type="text" class="short" id="f-nip" name="nip" value="{{.C.NIP}}"></div>
   </div>
   <div class="row">
-    <div class="field"><label>Imię</label><input type="text" name="first_name" value="{{.C.FirstName}}"></div>
-    <div class="field"><label>Nazwisko</label><input type="text" name="last_name" value="{{.C.LastName}}">{{template "err" .Errors.last_name}}</div>
-    <div class="field"><label>Telefon</label><input type="tel" name="phone" value="{{.C.Phone}}"></div>
-    <div class="field"><label>E-mail</label><input type="email" name="email" value="{{.C.Email}}"></div>
+    <div class="field"><label for="f-first_name">Imię</label><input type="text" id="f-first_name" name="first_name" value="{{.C.FirstName}}"></div>
+    <div class="field"><label for="f-last_name">Nazwisko <span class="req" data-show-when="kind=person"{{if eq .C.Kind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-last_name" name="last_name" value="{{.C.LastName}}">{{template "err" .Errors.last_name}}</div>
+    <div class="field"><label for="f-phone">Telefon</label><input type="tel" id="f-phone" name="phone" value="{{.C.Phone}}"></div>
+    <div class="field"><label for="f-email">E-mail</label><input type="email" id="f-email" name="email" value="{{.C.Email}}"></div>
   </div>
   <div class="row">
-    <div class="field"><label>PESEL</label><input type="text" name="pesel" value="{{.C.PESEL}}"></div>
-    <div class="field"><label>Seria i nr dowodu / paszportu</label><input type="text" name="id_document" value="{{.C.IDDocument}}"></div>
-    <div class="field"><label>Nr prawa jazdy</label><input type="text" name="license_number" value="{{.C.LicenseNumber}}"></div>
-    <div class="field"><label>Prawo jazdy ważne do</label><input type="date" name="license_expiry" value="{{.C.LicenseExpiry}}">{{template "err" .Errors.license_expiry}}</div>
+    <div class="field"><label for="f-pesel">PESEL</label><input type="text" id="f-pesel" name="pesel" value="{{.C.PESEL}}"></div>
+    <div class="field"><label for="f-id_document">Seria i nr dowodu / paszportu</label><input type="text" id="f-id_document" name="id_document" value="{{.C.IDDocument}}"></div>
+    <div class="field"><label for="f-license_number">Nr prawa jazdy</label><input type="text" id="f-license_number" name="license_number" value="{{.C.LicenseNumber}}"></div>
+    <div class="field"><label for="f-license_expiry">Prawo jazdy ważne do</label><input type="date" id="f-license_expiry" name="license_expiry" value="{{.C.LicenseExpiry}}">{{template "err" .Errors.license_expiry}}</div>
   </div>
-  <div class="field"><label>Adres</label><textarea name="address">{{.C.Address}}</textarea></div>
-  <div class="field"><label>Uwagi</label><textarea name="notes">{{.C.Notes}}</textarea></div>
+  <div class="field"><label for="f-address">Adres</label><textarea id="f-address" name="address">{{.C.Address}}</textarea></div>
+  <div class="field"><label for="f-notes">Uwagi</label><textarea id="f-notes" name="notes">{{.C.Notes}}</textarea></div>
   <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="{{if .C.ID}}/customers/{{.C.ID}}{{else}}/customers{{end}}">Anuluj</a></div>
 </form>
 {{end}}

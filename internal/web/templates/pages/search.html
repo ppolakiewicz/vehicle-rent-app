@@ -2,13 +2,13 @@
 <h1>Wolne pojazdy</h1>
 <form class="card" method="get" action="/search">
   <div class="row">
-    <div class="field"><label>Od</label><input type="datetime-local" name="start" value="{{.Start}}" required></div>
-    <div class="field"><label>Do</label><input type="datetime-local" name="end" value="{{.End}}" required></div>
-    <div class="field"><label>Typ pojazdu</label>
-      <select name="kind"><option value="">— wszystkie —</option>
+    <div class="field"><label for="f-start">Od <span class="req">wymagane</span></label><input type="datetime-local" id="f-start" name="start" value="{{.Start}}" required></div>
+    <div class="field"><label for="f-end">Do <span class="req">wymagane</span></label><input type="datetime-local" id="f-end" name="end" value="{{.End}}" required></div>
+    <div class="field"><label for="f-kind">Typ pojazdu</label>
+      <select id="f-kind" name="kind"><option value="">— wszystkie —</option>
         {{range kinds}}<option {{if eq . $.Kind}}selected{{end}}>{{.}}</option>{{end}}
       </select></div>
-    <div class="field"><label>Rozliczenie</label>
+    <div class="field" role="group" aria-labelledby="f-billing-label"><span class="group-label" id="f-billing-label">Rozliczenie</span>
       <div class="radios">
         <label><input type="radio" name="billing" value="day" {{if eq .Billing "day"}}checked{{end}}> dobowe</label>
         <label><input type="radio" name="billing" value="hour" {{if eq .Billing "hour"}}checked{{end}}> godzinowe</label>
@@ -18,11 +18,12 @@
 </form>
 {{with .Error}}<div class="alert">{{.}}</div>{{end}}
 {{if .Searched}}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Wolne pojazdy w terminie">
 <table class="list">
-  <thead><tr><th>Pojazd</th><th>Typ</th><th>Cennik</th><th class="num">Szacunkowa cena (brutto)</th><th></th></tr></thead>
+  <thead><tr><th scope="col">Pojazd</th><th scope="col">Typ</th><th scope="col">Cennik</th><th scope="col" class="num">Szacunkowa cena (brutto)</th><th scope="col"><span class="sr-only">Akcje</span></th></tr></thead>
   <tbody>
   {{range .Results}}
-    <tr><td><a href="/vehicles/{{.V.ID}}"><b>{{.V.Name}}</b></a></td><td>{{.V.Kind}}</td><td>{{if .V.CategoryName}}{{.V.CategoryName}}{{else}}<span class="muted">—</span>{{end}}</td>
+    <tr><td><a href="/vehicles/{{.V.ID}}"><b>{{vehicleName .V.Name .V.RegNumber}}</b></a></td><td>{{.V.Kind}}</td><td>{{if .V.CategoryName}}{{.V.CategoryName}}{{else}}<span class="muted">—</span>{{end}}</td>
       <td class="num">{{if .V.CategoryID}}<b>{{money .Quote.Gross}}</b><br><span class="muted">{{.Quote.Units}} {{(index .Quote.Lines 0).Unit}}, netto {{money .Quote.Net}}</span>{{else}}<span class="muted">cena do wpisania</span>{{end}}</td>
       <td class="num"><a class="btn" href="{{.URL}}">Zarezerwuj</a></td></tr>
   {{else}}
@@ -30,6 +31,7 @@
   {{end}}
   </tbody>
 </table>
+</div>
 <p class="hint">Szacunkowa cena według domyślnego cennika pojazdu, bez wyposażenia i dopłaty za kilometry. Przy rezerwacji możesz ją zmienić.</p>
 {{end}}
 {{end}}

@@ -112,7 +112,7 @@ func (s *Server) customerSave(w http.ResponseWriter, r *http.Request) {
 func (s *Server) customerDelete(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r)
 	if err := s.st.DeleteCustomer(id); err != nil {
-		redirect(w, r, "/customers/"+strconv.FormatInt(id, 10), deleteMsg(err, "klient"))
+		refuse(w, r, "/customers/"+strconv.FormatInt(id, 10), deleteMsg(err, "klient"))
 		return
 	}
 	redirect(w, r, "/customers", "Usunięto klienta.")
@@ -170,16 +170,16 @@ func (s *Server) vehicleForm(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	s.vehicleFormRender(w, r, v, map[string]string{})
+	s.vehicleFormRender(w, r, v, &form{})
 }
 
-func (s *Server) vehicleFormRender(w http.ResponseWriter, r *http.Request, v store.Vehicle, errs map[string]string) {
+func (s *Server) vehicleFormRender(w http.ResponseWriter, r *http.Request, v store.Vehicle, f *form) {
 	cats, err := s.st.PriceCategories()
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, "vehicle_form.html", D{"Title": "Pojazd", "V": v, "Categories": cats, "Errors": errs})
+	s.render(w, r, "vehicle_form.html", D{"Title": "Pojazd", "V": v, "Categories": cats, "Errors": f.Errors, "Typed": f.typed()})
 }
 
 func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
@@ -200,7 +200,7 @@ func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
 	v.Active = f.bool("active")
 	v.Notes = f.str("notes")
 	if !f.ok() {
-		s.vehicleFormRender(w, r, v, f.Errors)
+		s.vehicleFormRender(w, r, v, f)
 		return
 	}
 	if err := s.st.SaveVehicle(&v); err != nil {
@@ -213,7 +213,7 @@ func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
 func (s *Server) vehicleDelete(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r)
 	if err := s.st.DeleteVehicle(id); err != nil {
-		redirect(w, r, "/vehicles/"+strconv.FormatInt(id, 10), deleteMsg(err, "pojazd")+" Możesz go oznaczyć jako nieaktywny (odznacz „Pojazd aktywny” w edycji).")
+		refuse(w, r, "/vehicles/"+strconv.FormatInt(id, 10), deleteMsg(err, "pojazd")+" Możesz go oznaczyć jako nieaktywny (odznacz „Pojazd aktywny” w edycji).")
 		return
 	}
 	redirect(w, r, "/vehicles", "Usunięto pojazd.")
@@ -232,14 +232,15 @@ func (s *Server) blockAdd(w http.ResponseWriter, r *http.Request) {
 	}
 	if !f.ok() {
 		for _, e := range f.Errors {
-			redirect(w, r, back, e)
+			refuse(w, r, back, e)
 			return
 		}
 	}
-	msg := "Dodano blokadę."
+	kind, msg := flashDone, "Dodano blokadę."
 	if cf, _ := s.st.VehicleConflicts(id, b.StartAt, b.EndAt, 0, 0); len(cf) > 0 {
 		for _, c := range cf {
 			if c.Kind == "rental" {
+				kind = flashWarning
 				msg = "Dodano blokadę. Uwaga: w tym czasie jest wypożyczenie " + c.Label + " – przenieś je na inny pojazd."
 				break
 			}
@@ -249,7 +250,7 @@ func (s *Server) blockAdd(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	redirect(w, r, back, msg)
+	redirectWith(w, r, back, kind, msg)
 }
 
 func (s *Server) blockDelete(w http.ResponseWriter, r *http.Request) {
@@ -294,7 +295,7 @@ func (s *Server) equipmentSave(w http.ResponseWriter, r *http.Request) {
 	f := newForm(r)
 	e := store.Equipment{ID: pathID(r), Name: f.required("name", "Nazwa"), Stock: f.int("stock"), Price: f.money("price"), Active: f.bool("active"), Notes: f.str("notes")}
 	if !f.ok() {
-		s.render(w, r, "equipment_form.html", D{"Title": "Wyposażenie", "E": e, "Errors": f.Errors})
+		s.render(w, r, "equipment_form.html", D{"Title": "Wyposażenie", "E": e, "Errors": f.Errors, "Typed": f.typed()})
 		return
 	}
 	if err := s.st.SaveEquipment(&e); err != nil {
@@ -306,7 +307,7 @@ func (s *Server) equipmentSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) equipmentDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.st.DeleteEquipment(pathID(r)); err != nil {
-		redirect(w, r, "/equipment", deleteMsg(err, "to wyposażenie")+" Możesz je oznaczyć jako nieaktywne.")
+		refuse(w, r, "/equipment", deleteMsg(err, "to wyposażenie")+" Możesz je oznaczyć jako nieaktywne.")
 		return
 	}
 	redirect(w, r, "/equipment", "Usunięto wyposażenie.")
@@ -341,7 +342,7 @@ func (s *Server) priceSave(w http.ResponseWriter, r *http.Request) {
 	c := store.PriceCategory{ID: pathID(r), Name: f.required("name", "Nazwa"), HourRate: f.money("hour_rate"), DayRate: f.money("day_rate"),
 		KmRate: f.money("km_rate"), Deposit: f.money("deposit"), Notes: f.str("notes")}
 	if !f.ok() {
-		s.render(w, r, "price_form.html", D{"Title": "Cennik", "C": c, "Errors": f.Errors})
+		s.render(w, r, "price_form.html", D{"Title": "Cennik", "C": c, "Errors": f.Errors, "Typed": f.typed()})
 		return
 	}
 	if err := s.st.SavePriceCategory(&c); err != nil {
@@ -353,7 +354,7 @@ func (s *Server) priceSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) priceDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.st.DeletePriceCategory(pathID(r)); err != nil {
-		redirect(w, r, "/prices", "Błąd usuwania: "+err.Error())
+		refuse(w, r, "/prices", "Błąd usuwania: "+err.Error())
 		return
 	}
 	redirect(w, r, "/prices", "Usunięto cennik.")
@@ -391,7 +392,7 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 	st.ReminderDays = int(f.int("reminder_days"))
 	st.NumberPrefix = f.required("number_prefix", "Przedrostek numeru umowy")
 	if !f.ok() {
-		s.render(w, r, "settings.html", D{"Title": "Ustawienia", "S": st, "Errors": f.Errors, "DataDir": s.opt.DataDir, "BackupDir": s.opt.BackupDir})
+		s.render(w, r, "settings.html", D{"Title": "Ustawienia", "S": st, "Errors": f.Errors, "Typed": f.typed(), "DataDir": s.opt.DataDir, "BackupDir": s.opt.BackupDir})
 		return
 	}
 	if err := s.st.SaveSettings(st); err != nil {
@@ -403,12 +404,12 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) settingsBackup(w http.ResponseWriter, r *http.Request) {
 	if s.opt.Backup == nil {
-		redirect(w, r, "/settings", "Kopie zapasowe nie są dostępne.")
+		refuse(w, r, "/settings", "Kopie zapasowe nie są dostępne.")
 		return
 	}
 	p, err := s.opt.Backup()
 	if err != nil {
-		redirect(w, r, "/settings", "Nie udało się zrobić kopii: "+err.Error())
+		refuse(w, r, "/settings", "Nie udało się zrobić kopii: "+err.Error())
 		return
 	}
 	redirect(w, r, "/settings", "Zrobiono kopię zapasową: "+p)
@@ -422,7 +423,7 @@ func (s *Server) settingsOpenFolder(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.opt.OpenFolder != nil {
 		if err := s.opt.OpenFolder(dir); err != nil {
-			redirect(w, r, "/settings", "Nie udało się otworzyć folderu: "+err.Error())
+			refuse(w, r, "/settings", "Nie udało się otworzyć folderu: "+err.Error())
 			return
 		}
 	}

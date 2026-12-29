@@ -112,6 +112,7 @@ type Rental struct {
 	CustomerName     string
 	VehicleID        int64
 	VehicleName      string
+	VehicleReg       string
 	StartAt          string
 	EndAt            string
 	Billing          string

@@ -76,6 +76,7 @@ func TestContrast(t *testing.T) {
 	for _, s := range []string{"reserved", "issued", "free", "overdue", "blocked", "returned", "warn", "info"} {
 		check(4.5, "--st-"+s, "--st-"+s+"-bg")
 	}
+	check(4.5, "--plate-text", "--plate-bg")
 	check(3, "--focus", "--bg", "--card", "--side")
 	check(3, "--control", "--bg", "--card")
 }
