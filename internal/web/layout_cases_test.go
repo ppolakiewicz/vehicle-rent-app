@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -125,4 +126,38 @@ func TestScreensShowWhatHelpQuotes(t *testing.T) {
 	wantAll(t, "quote", do(s, "POST", "/rentals/quote", rentalForm(nil)).Body.String(), "Pojazd dostępny w tym terminie.")
 	wantAll(t, "/rentals/new", get(t, s, "/rentals/new"), "wymagane: wybierz z listy albo wpisz nowego")
 	wantAll(t, "form with errors", do(s, "POST", "/customers", url.Values{}).Body.String(), "Popraw zaznaczone pola.")
+}
+
+// prices_typed only tells the script what to do with the prices: whatever the
+// request carries, the stored rental is the same and the page holds no HTML.
+func TestPricesTypedIsNotSavedNorInjected(t *testing.T) {
+	s := sampleData(t)
+	values := []string{"", "1", "0", "true", `"><script>alert(1)</script>`, strings.Repeat("9", 10000)}
+	save := func(path, v string) int {
+		t.Helper()
+		return do(s, "POST", path, url.Values{"customer_id": {"1"}, "vehicle_id": {"2"}, "start_at": {"2031-01-01T10:00"},
+			"end_at": {"2031-01-02T10:00"}, "billing": {"day"}, "day_rate": {"77"}, "prices_typed": {v}}).Code
+	}
+	if code := save("/rentals", ""); code != 303 {
+		t.Fatalf("new rental: %d", code)
+	}
+	want, err := s.st.Rental(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range values {
+		if code := save("/rentals/4", v); code != 303 {
+			t.Errorf("prices_typed %.20q: %d", v, code)
+		}
+		got, err := s.st.Rental(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("prices_typed %.20q changed the rental: %+v, want %+v", v, got, want)
+		}
+		if body := do(s, "POST", "/rentals", url.Values{"prices_typed": {v}}).Body.String(); strings.Contains(body, "<script>alert") {
+			t.Errorf("prices_typed %.20q: HTML on the page", v)
+		}
+	}
 }
