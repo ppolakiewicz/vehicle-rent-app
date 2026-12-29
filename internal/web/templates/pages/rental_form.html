@@ -5,6 +5,7 @@
 <form id="rental-form" method="post" action="{{if .In.ID}}/rentals/{{.In.ID}}{{else}}/rentals{{end}}"
   hx-post="/rentals/quote" hx-trigger="change, input delay:600ms" hx-target="#quote" hx-swap="innerHTML" hx-sync="this:replace">
   <input type="hidden" name="id" value="{{.In.ID}}">
+  <input type="hidden" name="prices_typed" value="{{.In.PricesTyped}}">
   <div class="two">
     <div>
       <div class="card">
@@ -30,9 +31,9 @@
             <label><input type="radio" name="new_kind" value="company" {{if eq .In.NewKind "company"}}checked{{end}}> firma</label>
           </div></div>
           <div class="row">
-            <div class="field" data-show-when="new_kind=company"><label for="f-new_company">Nazwa firmy <span class="req">wymagane</span></label><input type="text" id="f-new_company" name="new_company" value="{{.In.NewCompany}}">{{template "err" .Errors.new_company}}</div>
+            <div class="field" data-show-when="new_kind=company"><label for="f-new_company">Nazwa firmy <span class="req" data-show-when="new_kind=company"{{if ne .In.NewKind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-new_company" name="new_company" value="{{.In.NewCompany}}">{{template "err" .Errors.new_company}}</div>
             <div class="field"><label for="f-new_first">Imię</label><input type="text" id="f-new_first" name="new_first" value="{{.In.NewFirst}}"></div>
-            <div class="field"><label for="f-new_last">Nazwisko <span class="req" data-show-when="new_kind=person">wymagane</span></label><input type="text" id="f-new_last" name="new_last" value="{{.In.NewLast}}">{{template "err" .Errors.new_last}}</div>
+            <div class="field"><label for="f-new_last">Nazwisko <span class="req" data-show-when="new_kind=person"{{if eq .In.NewKind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-new_last" name="new_last" value="{{.In.NewLast}}">{{template "err" .Errors.new_last}}</div>
             <div class="field"><label for="f-new_phone">Telefon</label><input type="tel" id="f-new_phone" name="new_phone" value="{{.In.NewPhone}}"></div>
           </div>
         </details>
@@ -115,9 +116,11 @@
   var tpl = document.getElementById('price-template');
   var vehicle = form.querySelector('select[name=vehicle_id]');
   // Prices typed by hand are not overwritten when another vehicle is chosen.
-  var typed = {{if .In.ID}}true{{else}}false{{end}};
+  // The hidden field keeps that through a rejected save.
+  var kept = form.prices_typed;
+  var typed = {{if .In.ID}}true{{else}}kept.value === '1'{{end}};
   form.querySelectorAll('[data-price]').forEach(function (el) {
-    el.addEventListener('input', function () { typed = true; tpl.value = ''; });
+    el.addEventListener('input', function () { typed = true; kept.value = '1'; tpl.value = ''; });
   });
   function load(opt) {
     if (!opt || !opt.value) return;
@@ -126,6 +129,7 @@
     form.km_rate.value = opt.dataset.km;
     form.deposit.value = opt.dataset.deposit;
     typed = false;
+    kept.value = '';
     htmx.trigger(form, 'change');
   }
   tpl.addEventListener('change', function (e) {

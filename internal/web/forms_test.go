@@ -80,19 +80,23 @@ func TestRadioGroupsHaveNames(t *testing.T) {
 }
 
 // required lists the fields of a page whose label says "wymagane"; a mark shown
-// only for one choice of a radio has that choice after the name.
+// only for one choice of a radio has that choice after the name, and "(ukryte)"
+// when the page comes with the other choice picked.
 func required(body string) []string {
 	var out []string
 	label := regexp.MustCompile(`(?s)<label for="f-([^"]+)"[^>]*>.*?</label>`)
-	mark := regexp.MustCompile(`<span class="req"(?: data-show-when="([^"]+)")?>(wymagane[^<]*)</span>`)
+	mark := regexp.MustCompile(`<span class="req"(?: data-show-when="([^"]+)")?( hidden)?>(wymagane[^<]*)</span>`)
 	for _, l := range label.FindAllStringSubmatch(body, -1) {
 		if m := mark.FindStringSubmatch(l[0]); m != nil {
 			name := l[1]
 			if m[1] != "" {
 				name += " " + m[1]
 			}
-			if m[2] != "wymagane" {
-				name += ": " + m[2]
+			if m[3] != "wymagane" {
+				name += ": " + m[3]
+			}
+			if m[2] != "" {
+				name += " (ukryte)"
 			}
 			out = append(out, name)
 		}
@@ -107,8 +111,8 @@ func required(body string) []string {
 
 func TestRequiredMarks(t *testing.T) {
 	s := sampleData(t)
-	customer := []string{"company_name", "last_name kind=person"}
-	rental := []string{"customer_id: wymagane: wybierz z listy albo wpisz nowego", "end_at", "new_company", "new_last new_kind=person", "start_at", "vehicle_id"}
+	customer := []string{"company_name kind=company (ukryte)", "last_name kind=person"}
+	rental := []string{"customer_id: wymagane: wybierz z listy albo wpisz nowego", "end_at", "new_company new_kind=company (ukryte)", "new_last new_kind=person", "start_at", "vehicle_id"}
 	for p, want := range map[string][]string{
 		"/customers/new":    customer,
 		"/customers/1/edit": customer,
@@ -127,6 +131,40 @@ func TestRequiredMarks(t *testing.T) {
 			t.Errorf("GET %s: required %q, want %q", p, got, want)
 		}
 	}
+}
+
+// A page which comes back with a company picked marks the company name only.
+func TestRequiredMarksFollowTheKindSent(t *testing.T) {
+	s := sampleData(t)
+	for _, c := range []struct {
+		path string
+		form url.Values
+		want []string
+	}{
+		{"/customers", url.Values{"kind": {"company"}}, []string{"company_name kind=company", "last_name kind=person (ukryte)"}},
+		{"/rentals", url.Values{"new_kind": {"company"}}, []string{"new_company new_kind=company", "new_last new_kind=person (ukryte)"}},
+	} {
+		got := required(do(s, "POST", c.path, c.form).Body.String())
+		got = slices.DeleteFunc(got, func(m string) bool { return !strings.Contains(m, "kind=") })
+		if !slices.Equal(got, c.want) {
+			t.Errorf("POST %s: required %q, want %q", c.path, got, c.want)
+		}
+	}
+}
+
+// Whether a price was typed by hand survives a rejected save, so the script
+// does not overwrite it when another vehicle is picked.
+func TestRejectedRentalRemembersTypedPrices(t *testing.T) {
+	s := sampleData(t)
+	field := func(body, v string) {
+		t.Helper()
+		if want := `<input type="hidden" name="prices_typed" value="` + v + `">`; !strings.Contains(body, want) {
+			t.Errorf("form without %s", want)
+		}
+	}
+	field(get(t, s, "/rentals/new"), "")
+	field(do(s, "POST", "/rentals", url.Values{"prices_typed": {"1"}, "day_rate": {"77"}}).Body.String(), "1")
+	field(do(s, "POST", "/rentals", url.Values{"prices_typed": {""}}).Body.String(), "")
 }
 
 // fieldErrors maps the name of a field to the message shown at it: the message

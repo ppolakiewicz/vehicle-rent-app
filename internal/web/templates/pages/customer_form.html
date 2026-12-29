@@ -8,12 +8,12 @@
     <label><input type="radio" name="kind" value="company" {{if eq .C.Kind "company"}}checked{{end}}> Firma</label>
   </div></div>
   <div class="row" data-show-when="kind=company">
-    <div class="field"><label for="f-company_name">Nazwa firmy <span class="req">wymagane</span></label><input type="text" id="f-company_name" name="company_name" value="{{.C.CompanyName}}">{{template "err" .Errors.company_name}}</div>
+    <div class="field"><label for="f-company_name">Nazwa firmy <span class="req" data-show-when="kind=company"{{if ne .C.Kind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-company_name" name="company_name" value="{{.C.CompanyName}}">{{template "err" .Errors.company_name}}</div>
     <div class="field"><label for="f-nip">NIP</label><input type="text" class="short" id="f-nip" name="nip" value="{{.C.NIP}}"></div>
   </div>
   <div class="row">
     <div class="field"><label for="f-first_name">Imię</label><input type="text" id="f-first_name" name="first_name" value="{{.C.FirstName}}"></div>
-    <div class="field"><label for="f-last_name">Nazwisko <span class="req" data-show-when="kind=person">wymagane</span></label><input type="text" id="f-last_name" name="last_name" value="{{.C.LastName}}">{{template "err" .Errors.last_name}}</div>
+    <div class="field"><label for="f-last_name">Nazwisko <span class="req" data-show-when="kind=person"{{if eq .C.Kind "company"}} hidden{{end}}>wymagane</span></label><input type="text" id="f-last_name" name="last_name" value="{{.C.LastName}}">{{template "err" .Errors.last_name}}</div>
     <div class="field"><label for="f-phone">Telefon</label><input type="tel" id="f-phone" name="phone" value="{{.C.Phone}}"></div>
     <div class="field"><label for="f-email">E-mail</label><input type="email" id="f-email" name="email" value="{{.C.Email}}"></div>
   </div>

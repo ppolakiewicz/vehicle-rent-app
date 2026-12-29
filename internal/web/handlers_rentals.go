@@ -36,6 +36,8 @@ type rentalInput struct {
 	KmRate   string
 	Deposit  string
 	EqPrice  map[int64]string
+	// PricesTyped is "1" when a price was typed by hand; it is not saved.
+	PricesTyped string
 	// Typed holds the rejected fields as the user wrote them.
 	Typed map[string]string
 }
@@ -202,7 +204,8 @@ func readRentalInput(f *form) rentalInput {
 		NewKind: f.str("new_kind"), NewFirst: f.str("new_first"), NewLast: f.str("new_last"), NewCompany: f.str("new_company"), NewPhone: f.str("new_phone"),
 		StartAt: f.str("start_at"), EndAt: f.str("end_at"), Billing: f.str("billing"), KmLimit: f.str("km_limit"), Notes: f.str("notes"),
 		Qty: map[int64]int64{}, EqPrice: map[int64]string{},
-		DayRate: f.str("day_rate"), HourRate: f.str("hour_rate"), KmRate: f.str("km_rate"), Deposit: f.str("deposit"),
+		PricesTyped: f.str("prices_typed"),
+		DayRate:     f.str("day_rate"), HourRate: f.str("hour_rate"), KmRate: f.str("km_rate"), Deposit: f.str("deposit"),
 	}
 	if in.Billing != core.BillingHour {
 		in.Billing = core.BillingDay
