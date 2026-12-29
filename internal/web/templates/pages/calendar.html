@@ -21,7 +21,7 @@
   <span class="badge st-blocked">{{template "icon" "wrench"}} Blokada (serwis)</span>
   <em>Kliknij pasek, aby otworzyć. Kliknij dwukrotnie puste miejsce, aby zarezerwować pojazd od tej daty.</em>
 </div>
-<p class="cal-list"><a href="/rentals">Lista wypożyczeń</a></p>
+<p class="cal-list"><a href="/rentals?status=">Lista wypożyczeń</a></p>
 <div id="cal-status" role="status">Wczytywanie kalendarza…</div>
 <div id="timeline"></div>
 <script>
@@ -66,11 +66,15 @@
     locale: 'pl', locales: { pl: { current: 'teraz', time: 'czas', deleteSelected: 'usuń' } },
     selectable: true, margin: { item: 4 }, groupHeightMode: 'fixed',
     template: itemContent, groupTemplate: groupContent,
-    tooltip: { template: function (item) { return el('div', '', item.title); } }
+    tooltip: { template: function (item) { return el('div', '', item.title); } },
+    // The library stays hidden until its first draw, about a second after the data.
+    onInitialDrawComplete: function () { drawn = true; if (loaded && status.textContent === loading) say('', ''); }
   });
   window.tl = tl;
-  var status = document.getElementById('cal-status');
+  var status = document.getElementById('cal-status'), loading = status.textContent, drawn = false;
   function say(text, cls) { status.textContent = text; status.className = cls; }
+  // The data is here: the loading text goes once there is something to see.
+  function ready() { say(drawn ? '' : loading, ''); }
   // latest: the answer to an older question must not replace a newer one.
   var loaded = null, latest = 0;
   function load() {
@@ -78,7 +82,7 @@
     var from = new Date(w.start.getTime() - 31 * 864e5), to = new Date(w.end.getTime() + 31 * 864e5);
     var mine = ++latest;
     // what is on the screen is loaded: an earlier failure no longer matters
-    if (loaded && from >= loaded.from && to <= loaded.to) { say('', ''); return; }
+    if (loaded && from >= loaded.from && to <= loaded.to) { ready(); return; }
     fetch('/api/calendar?from=' + encodeURIComponent(fmt(from)) + '&to=' + encodeURIComponent(fmt(to)))
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -89,8 +93,12 @@
         loaded = { from: from, to: to };
         groups.clear(); groups.add(d.groups);
         items.clear(); items.add(d.items);
-        if (!d.groups.length) document.getElementById('timeline').innerHTML = '<p class="empty" style="padding:20px">Brak pojazdów. <a href="/vehicles/new">Dodaj pojazd</a>.</p>';
-        say('', '');
+        if (!d.groups.length) {
+          // the message replaces the timeline: there is nothing left to draw
+          document.getElementById('timeline').innerHTML = '<p class="empty" style="padding:20px">Brak pojazdów. <a href="/vehicles/new">Dodaj pojazd</a>.</p>';
+          drawn = true;
+        }
+        ready();
       })
       .catch(function (e) {
         console.warn(e);

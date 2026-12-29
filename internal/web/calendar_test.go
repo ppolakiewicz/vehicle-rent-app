@@ -50,9 +50,24 @@ func TestCalendarPage(t *testing.T) {
 		`>Wcześniej</button>`, `>Później</button>`,
 		`role="status">Wczytywanie kalendarza…</div>`,
 		`Nie udało się wczytać kalendarza. Odśwież stronę klawiszem F5.`,
-		`<a href="/rentals">Lista wypożyczeń</a>`)
+		`<a href="/rentals?status=">Lista wypożyczeń</a>`)
 	if n := strings.Count(body, `aria-pressed="false"`); n != 4 {
 		t.Errorf("%d range buttons with aria-pressed", n)
+	}
+}
+
+// The link under the calendar opens a list which has the returned rentals too.
+func TestCalendarListLinkShowsReturned(t *testing.T) {
+	s := sampleData(t)
+	m := regexp.MustCompile(`<a href="([^"]*)">Lista wypożyczeń</a>`).FindStringSubmatch(get(t, s, "/calendar"))
+	if m == nil {
+		t.Fatal("no link")
+	}
+	list := get(t, s, m[1])
+	for _, id := range []string{"1", "2", "3"} {
+		if !strings.Contains(list, rental(t, s, id).Number) {
+			t.Errorf("GET %s: no rental %s", m[1], id)
+		}
 	}
 }
 
