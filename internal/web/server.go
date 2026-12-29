@@ -379,3 +379,15 @@ func (f *form) date(name string) string {
 }
 
 func (f *form) ok() bool { return len(f.Errors) == 0 }
+
+// typed is what the user wrote in the rejected fields. A number which could not
+// be read would otherwise come back as 0.
+func (f *form) typed() map[string]string {
+	out := map[string]string{}
+	for name := range f.Errors {
+		if f.r.PostForm.Has(name) {
+			out[name] = f.str(name)
+		}
+	}
+	return out
+}

@@ -1,7 +1,7 @@
 {{define "content"}}
 <h1>{{.Title}}</h1>
 {{if .In.Locked}}<div class="info">Pojazd jest wydany – można zmienić tylko termin zakończenia, limit km, wyposażenie i uwagi.</div>{{end}}
-{{if .Errors}}<div class="alert">Popraw zaznaczone pola.</div>{{end}}
+{{template "form-errors" .Errors}}
 <form id="rental-form" method="post" action="{{if .In.ID}}/rentals/{{.In.ID}}{{else}}/rentals{{end}}"
   hx-post="/rentals/quote" hx-trigger="change, input delay:600ms" hx-target="#quote" hx-swap="innerHTML" hx-sync="this:replace">
   <input type="hidden" name="id" value="{{.In.ID}}">
@@ -10,11 +10,12 @@
       <div class="card">
         <h2>1. Klient</h2>
         {{if .In.Locked}}
-          <select disabled>{{range .Customers}}{{if eq .ID $.In.CustomerID}}<option>{{.Name}}</option>{{end}}{{end}}</select>
+          <div class="field"><label for="customer_id">Klient</label>
+          <select id="customer_id" disabled>{{range .Customers}}{{if eq .ID $.In.CustomerID}}<option selected>{{.Name}}</option>{{end}}{{end}}</select>{{template "err" .Errors.customer_id}}</div>
         {{else}}
         <div class="row">
-          <div class="field"><label>Szukaj klienta</label><input type="search" data-filter-select="customer_id" placeholder="nazwisko, firma, telefon…" autocomplete="off"></div>
-          <div class="field"><label>Klient</label>
+          <div class="field"><label for="f-customer_search">Szukaj klienta</label><input type="search" id="f-customer_search" data-filter-select="customer_id" placeholder="nazwisko, firma, telefon…" autocomplete="off"></div>
+          <div class="field"><label for="customer_id">Klient <span class="req">wymagane: wybierz z listy albo wpisz nowego</span></label>
             <select name="customer_id" id="customer_id">
               <option value="">— nowy klient (wpisz poniżej) —</option>
               {{range .Customers}}<option value="{{.ID}}" {{if eq .ID $.In.CustomerID}}selected{{end}}>{{.Name}}{{with .Phone}} · {{.}}{{end}}</option>{{end}}
@@ -23,15 +24,16 @@
         </div>
         <details {{if or .Errors.new_last .Errors.new_company .In.NewLast .In.NewCompany}}open{{end}}>
           <summary><b>Nowy klient</b> – szybkie dodanie (pozostałe dane uzupełnisz później w zakładce Klienci)</summary>
+          <div role="group" aria-labelledby="f-new_kind-label"><span class="group-label" id="f-new_kind-label">Rodzaj klienta</span>
           <div class="radios">
             <label><input type="radio" name="new_kind" value="person" {{if ne .In.NewKind "company"}}checked{{end}}> osoba prywatna</label>
             <label><input type="radio" name="new_kind" value="company" {{if eq .In.NewKind "company"}}checked{{end}}> firma</label>
-          </div>
+          </div></div>
           <div class="row">
-            <div class="field" data-show-when="new_kind=company"><label>Nazwa firmy</label><input type="text" name="new_company" value="{{.In.NewCompany}}">{{template "err" .Errors.new_company}}</div>
-            <div class="field"><label>Imię</label><input type="text" name="new_first" value="{{.In.NewFirst}}"></div>
-            <div class="field"><label>Nazwisko</label><input type="text" name="new_last" value="{{.In.NewLast}}">{{template "err" .Errors.new_last}}</div>
-            <div class="field"><label>Telefon</label><input type="tel" name="new_phone" value="{{.In.NewPhone}}"></div>
+            <div class="field" data-show-when="new_kind=company"><label for="f-new_company">Nazwa firmy <span class="req">wymagane</span></label><input type="text" id="f-new_company" name="new_company" value="{{.In.NewCompany}}">{{template "err" .Errors.new_company}}</div>
+            <div class="field"><label for="f-new_first">Imię</label><input type="text" id="f-new_first" name="new_first" value="{{.In.NewFirst}}"></div>
+            <div class="field"><label for="f-new_last">Nazwisko <span class="req" data-show-when="new_kind=person">wymagane</span></label><input type="text" id="f-new_last" name="new_last" value="{{.In.NewLast}}">{{template "err" .Errors.new_last}}</div>
+            <div class="field"><label for="f-new_phone">Telefon</label><input type="tel" id="f-new_phone" name="new_phone" value="{{.In.NewPhone}}"></div>
           </div>
         </details>
         {{end}}
@@ -39,8 +41,8 @@
 
       <div class="card">
         <h2>2. Pojazd i termin</h2>
-        <div class="field"><label>Pojazd</label>
-          <select name="vehicle_id" {{if .In.Locked}}disabled{{end}}>
+        <div class="field"><label for="f-vehicle_id">Pojazd{{if not .In.Locked}} <span class="req">wymagane</span>{{end}}</label>
+          <select id="f-vehicle_id" name="vehicle_id" {{if .In.Locked}}disabled{{end}}>
             <option value="">— wybierz pojazd —</option>
             {{range .Vehicles}}<option value="{{.ID}}" data-cat="{{.CategoryID}}" {{if eq .ID $.In.VehicleID}}selected{{end}}>{{.Kind}}: {{.Name}}{{with .CategoryName}} · {{.}}{{end}}</option>{{end}}
           </select>
@@ -48,24 +50,24 @@
           {{if not .Vehicles}}<div class="hint">Brak pojazdów – <a href="/vehicles/new">dodaj pojazd</a>.</div>{{end}}
         </div>
         <div class="row">
-          <div class="field"><label>Od</label><input type="datetime-local" name="start_at" value="{{.In.StartAt}}" {{if .In.Locked}}disabled{{end}}>{{template "err" .Errors.start_at}}</div>
-          <div class="field"><label>Do</label><input type="datetime-local" name="end_at" value="{{.In.EndAt}}">{{template "err" .Errors.end_at}}</div>
+          <div class="field"><label for="f-start_at">Od{{if not .In.Locked}} <span class="req">wymagane</span>{{end}}</label><input type="datetime-local" id="f-start_at" name="start_at" value="{{.In.StartAt}}" {{if .In.Locked}}disabled{{end}}>{{template "err" .Errors.start_at}}</div>
+          <div class="field"><label for="f-end_at">Do <span class="req">wymagane</span></label><input type="datetime-local" id="f-end_at" name="end_at" value="{{.In.EndAt}}">{{template "err" .Errors.end_at}}</div>
         </div>
         <div class="row">
-          <div class="field"><label>Rozliczenie</label>
+          <div class="field" role="group" aria-labelledby="f-billing-label"><span class="group-label" id="f-billing-label">Rozliczenie</span>
             <div class="radios">
               <label><input type="radio" name="billing" value="day" {{if eq .In.Billing "day"}}checked{{end}} {{if .In.Locked}}disabled{{end}}> za doby</label>
               <label><input type="radio" name="billing" value="hour" {{if eq .In.Billing "hour"}}checked{{end}} {{if .In.Locked}}disabled{{end}}> za godziny</label>
             </div></div>
-          <div class="field"><label>Limit kilometrów (na cały najem)</label>
-            <input type="number" name="km_limit" min="1" value="{{.In.KmLimit}}" placeholder="bez limitu">
+          <div class="field"><label for="f-km_limit">Limit kilometrów (na cały najem)</label>
+            <input type="number" class="short" id="f-km_limit" name="km_limit" min="1" value="{{.In.KmLimit}}" placeholder="bez limitu">
             {{template "err" .Errors.km_limit}}<div class="hint">Zostaw puste, jeśli bez limitu.</div></div>
         </div>
       </div>
 
       <div class="card" id="prices">
         <h2>3. Ceny (netto)</h2>
-        <div class="field"><label>Wczytaj ceny z cennika</label>
+        <div class="field"><label for="price-template">Wczytaj ceny z cennika</label>
           <select id="price-template">
             <option value="">— wybierz cennik, aby wpisać jego ceny —</option>
             {{range .Categories}}<option value="{{.ID}}" data-day="{{amount .DayRate}}" data-hour="{{amount .HourRate}}" data-km="{{amount .KmRate}}" data-deposit="{{amount .Deposit}}">{{.Name}} · {{money .DayRate}}/doba, {{money .HourRate}}/godz.</option>{{end}}
@@ -73,32 +75,33 @@
           <div class="hint">Cennik to tylko podpowiedź – po wyborze pojazdu jego cennik wczyta się sam. Każdą cenę możesz zmienić ręcznie.</div>
         </div>
         <div class="row">
-          <div class="field" data-show-when="billing=day"><label>Cena za dobę (zł)</label><input type="text" inputmode="decimal" name="day_rate" value="{{.In.DayRate}}" data-price>{{template "err" .Errors.day_rate}}</div>
-          <div class="field" data-show-when="billing=hour"><label>Cena za godzinę (zł)</label><input type="text" inputmode="decimal" name="hour_rate" value="{{.In.HourRate}}" data-price>{{template "err" .Errors.hour_rate}}</div>
-          <div class="field"><label>Za km ponad limit (zł)</label><input type="text" inputmode="decimal" name="km_rate" value="{{.In.KmRate}}" data-price>{{template "err" .Errors.km_rate}}</div>
-          <div class="field"><label>Kaucja (zł, bez VAT)</label><input type="text" inputmode="decimal" name="deposit" value="{{.In.Deposit}}" data-price>{{template "err" .Errors.deposit}}</div>
+          <div class="field" data-show-when="billing=day"><label for="f-day_rate">Cena za dobę (zł)</label><input type="text" inputmode="decimal" class="short" id="f-day_rate" name="day_rate" value="{{.In.DayRate}}" data-price>{{template "err" .Errors.day_rate}}</div>
+          <div class="field" data-show-when="billing=hour"><label for="f-hour_rate">Cena za godzinę (zł)</label><input type="text" inputmode="decimal" class="short" id="f-hour_rate" name="hour_rate" value="{{.In.HourRate}}" data-price>{{template "err" .Errors.hour_rate}}</div>
+          <div class="field"><label for="f-km_rate">Za km ponad limit (zł)</label><input type="text" inputmode="decimal" class="short" id="f-km_rate" name="km_rate" value="{{.In.KmRate}}" data-price>{{template "err" .Errors.km_rate}}</div>
+          <div class="field"><label for="f-deposit">Kaucja (zł, bez VAT)</label><input type="text" inputmode="decimal" class="short" id="f-deposit" name="deposit" value="{{.In.Deposit}}" data-price>{{template "err" .Errors.deposit}}</div>
         </div>
       </div>
 
       <div class="card">
         <h2>4. Wyposażenie dodatkowe</h2>
-        {{template "err" .Errors.equipment}}
-        {{range .Equipment}}
+        {{range .Equipment}}{{$eq := printf "eq_%d" .ID}}{{$eqp := printf "eqp_%d" .ID}}
           <div class="eq-row"><span class="name">{{.Name}} <span class="muted">· {{.Stock}} szt. w magazynie</span></span>
-            <input type="number" min="0" max="{{.Stock}}" name="eq_{{.ID}}" value="{{with index $.In.Qty .ID}}{{.}}{{else}}0{{end}}" title="Liczba sztuk"> szt. ×
-            <input type="text" inputmode="decimal" name="eqp_{{.ID}}" value="{{index $.In.EqPrice .ID}}" title="Cena netto za sztukę (jednorazowo)" style="width:100px"> zł</div>
+            <input type="number" min="0" max="{{.Stock}}" name="{{$eq}}" value="{{typed $.Typed $eq (or (index $.In.Qty .ID) 0)}}" aria-label="Liczba sztuk: {{.Name}}" title="Liczba sztuk"> szt. ×
+            <input type="text" inputmode="decimal" name="{{$eqp}}" value="{{index $.In.EqPrice .ID}}" aria-label="Cena netto za sztukę: {{.Name}}" title="Cena netto za sztukę (jednorazowo)" class="eq-price"> zł
+            {{with index $.Errors $eq}}<div class="field-error" data-field="{{$eq}}">{{.}}</div>{{end}}
+            {{with index $.Errors $eqp}}<div class="field-error" data-field="{{$eqp}}">{{.}}</div>{{end}}</div>
         {{else}}<p class="muted">Brak wyposażenia. Możesz je dodać w zakładce <a href="/equipment">Wyposażenie</a>.</p>{{end}}
         {{if .Equipment}}<div class="hint">Cena netto za sztukę, jednorazowo za cały najem.</div>{{end}}
       </div>
 
       <div class="card">
         <h2>5. Uwagi</h2>
-        <textarea name="notes" placeholder="np. miejsce wydania, dodatkowy kierowca…">{{.In.Notes}}</textarea>
+        <textarea name="notes" aria-label="Uwagi" placeholder="np. miejsce wydania, dodatkowy kierowca…">{{.In.Notes}}</textarea>
       </div>
     </div>
 
     <div class="quote-box">
-      <div class="card" id="quote">{{template "quote" .}}</div>
+      <div class="card" id="quote" aria-live="polite">{{template "quote" .}}</div>
       <div class="form-actions">
         <button class="primary" type="submit">{{if .In.ID}}Zapisz zmiany{{else}}Zapisz rezerwację{{end}}</button>
         <a class="btn" href="{{if .In.ID}}/rentals/{{.In.ID}}{{else}}/rentals{{end}}">Anuluj</a>

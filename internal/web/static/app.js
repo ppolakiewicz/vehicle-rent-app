@@ -36,11 +36,32 @@ function updateShowWhen() {
   document.querySelectorAll('[data-show-when]').forEach(function (el) {
     var parts = el.getAttribute('data-show-when').split('=');
     var checked = document.querySelector('input[name="' + parts[0] + '"]:checked');
-    el.hidden = !(checked && checked.value === parts[1]);
+    // a field with an error stays visible, also when the other choice is picked
+    el.hidden = !(checked && checked.value === parts[1]) && !el.querySelector('.field-error');
   });
 }
 document.addEventListener('change', updateShowWhen);
 document.addEventListener('DOMContentLoaded', updateShowWhen);
+
+// A form sent back with errors: tie each message to its field and put the focus
+// in the first field which can be corrected, else on the message at the top.
+// Only on page load: the fragments loaded while typing must not take the focus.
+document.addEventListener('DOMContentLoaded', function () {
+  var first = null;
+  document.querySelectorAll('.field-error').forEach(function (err, i) {
+    var name = err.getAttribute('data-field');
+    var el = name ? document.querySelector('[name="' + name + '"]')
+      : err.closest('.field').querySelector('input:not([type=hidden]), select, textarea');
+    err.id = 'field-error-' + i;
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', err.id);
+    var details = el.closest('details');
+    if (details) details.open = true;
+    if (!first && !el.disabled) first = el;
+  });
+  var top = document.querySelector('.form-errors');
+  if (top) (first || top).focus();
+});
 
 // Narrow window: the "Menu" button opens and closes the list of pages.
 (function () {

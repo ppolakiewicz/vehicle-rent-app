@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -35,6 +36,8 @@ type rentalInput struct {
 	KmRate   string
 	Deposit  string
 	EqPrice  map[int64]string
+	// Typed holds the rejected fields as the user wrote them.
+	Typed map[string]string
 }
 
 // applyTemplate fills the prices from a price list.
@@ -128,6 +131,14 @@ func (s *Server) rentalFormRender(w http.ResponseWriter, r *http.Request, in ren
 		s.fail(w, r, err)
 		return
 	}
+	if in.Locked() && !slices.ContainsFunc(vehicles, func(v store.Vehicle) bool { return v.ID == in.VehicleID }) {
+		v, err := s.st.Vehicle(in.VehicleID)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		vehicles = append(vehicles, v)
+	}
 	equipment, err := s.st.EquipmentList(true)
 	if err != nil {
 		s.fail(w, r, err)
@@ -154,7 +165,7 @@ func (s *Server) rentalFormRender(w http.ResponseWriter, r *http.Request, in ren
 	if in.ID != 0 {
 		title = "Wypożyczenie " + in.Number
 	}
-	data := D{"Title": title, "In": in, "Customers": customers, "Vehicles": vehicles, "Equipment": equipment, "Categories": categories, "Errors": errs}
+	data := D{"Title": title, "In": in, "Customers": customers, "Vehicles": vehicles, "Equipment": equipment, "Categories": categories, "Errors": errs, "Typed": in.Typed}
 	s.addQuote(data, in)
 	s.render(w, r, "rental_form.html", data)
 }
@@ -276,7 +287,7 @@ func (s *Server) buildRental(in rentalInput, f *form) (store.Rental, []store.Con
 		}
 		price := e.Price
 		if v, ok := in.EqPrice[e.ID]; ok && strings.TrimSpace(v) != "" {
-			price = money("equipment", v)
+			price = money("eqp_"+strconv.FormatInt(e.ID, 10), v)
 		}
 		rt.Equipment = append(rt.Equipment, store.RentalEquipment{EquipmentID: e.ID, Name: e.Name, Quantity: q, UnitPrice: price})
 	}
@@ -293,7 +304,7 @@ func (s *Server) buildRental(in rentalInput, f *form) (store.Rental, []store.Con
 		}
 		for _, e := range rt.Equipment {
 			if e.Quantity > free[e.EquipmentID] {
-				shortages = append(shortages, store.EquipmentShortage{Name: e.Name, Requested: e.Quantity, Available: max(free[e.EquipmentID], 0)})
+				shortages = append(shortages, store.EquipmentShortage{EquipmentID: e.EquipmentID, Name: e.Name, Requested: e.Quantity, Available: max(free[e.EquipmentID], 0)})
 			}
 		}
 	}
@@ -342,6 +353,10 @@ func (s *Server) rentalSave(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		in.Status, in.Number = existing.Status, existing.Number
+		// the disabled fields of an issued rental are not sent
+		if in.Locked() {
+			in.CustomerID, in.VehicleID, in.StartAt, in.Billing = existing.CustomerID, existing.VehicleID, existing.StartAt, existing.Billing
+		}
 	}
 	rt, conflicts, shortages, err := s.buildRental(in, f)
 	if err != nil {
@@ -351,8 +366,8 @@ func (s *Server) rentalSave(w http.ResponseWriter, r *http.Request) {
 	if len(conflicts) > 0 {
 		f.Errors["vehicle_id"] = "Pojazd jest zajęty w tym terminie – zmień termin albo pojazd."
 	}
-	if len(shortages) > 0 {
-		f.Errors["equipment"] = "Brakuje wyposażenia w tym terminie."
+	for _, sh := range shortages {
+		f.Errors["eq_"+strconv.FormatInt(sh.EquipmentID, 10)] = "Brakuje wyposażenia w tym terminie."
 	}
 	if in.CustomerID == 0 && rt.Status == store.StatusReserved {
 		if in.NewKind == "company" && in.NewCompany == "" {
@@ -363,6 +378,7 @@ func (s *Server) rentalSave(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !f.ok() {
+		in.Typed = f.typed()
 		s.rentalFormRender(w, r, in, f.Errors)
 		return
 	}
@@ -448,7 +464,7 @@ func (s *Server) rentalIssue(w http.ResponseWriter, r *http.Request) {
 	if !f.ok() {
 		v, _ := s.st.Vehicle(rt.VehicleID)
 		c, _ := s.st.Customer(rt.CustomerID)
-		s.render(w, r, "rental_issue.html", D{"Title": "Wydanie pojazdu " + rt.Number, "R": rt, "V": v, "C": c, "Fuel": fuelLevels, "Errors": f.Errors})
+		s.render(w, r, "rental_issue.html", D{"Title": "Wydanie pojazdu " + rt.Number, "R": rt, "V": v, "C": c, "Fuel": fuelLevels, "Errors": f.Errors, "Typed": f.typed()})
 		return
 	}
 	// make sure the vehicle is not still out with someone else
@@ -481,13 +497,13 @@ func (s *Server) rentalReturnForm(w http.ResponseWriter, r *http.Request) {
 			rt.DepositReturned = rt.Deposit
 		}
 	}
-	s.returnRender(w, r, rt, map[string]string{})
+	s.returnRender(w, r, rt, &form{})
 }
 
-func (s *Server) returnRender(w http.ResponseWriter, r *http.Request, rt store.Rental, errs map[string]string) {
+func (s *Server) returnRender(w http.ResponseWriter, r *http.Request, rt store.Rental, f *form) {
 	v, _ := s.st.Vehicle(rt.VehicleID)
 	q := rt.Quote()
-	s.render(w, r, "rental_return.html", D{"Title": "Zwrot pojazdu " + rt.Number, "R": rt, "V": v, "Quote": q, "Fuel": fuelLevels, "Errors": errs})
+	s.render(w, r, "rental_return.html", D{"Title": "Zwrot pojazdu " + rt.Number, "R": rt, "V": v, "Quote": q, "Fuel": fuelLevels, "Errors": f.Errors, "Typed": f.typed()})
 }
 
 func (s *Server) rentalReturn(w http.ResponseWriter, r *http.Request) {
@@ -524,7 +540,7 @@ func (s *Server) rentalReturn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !f.ok() {
-		s.returnRender(w, r, rt, f.Errors)
+		s.returnRender(w, r, rt, f)
 		return
 	}
 	rt.Status = store.StatusReturned

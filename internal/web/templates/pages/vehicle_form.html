@@ -1,29 +1,30 @@
 {{define "content"}}
 <h1>{{if .V.ID}}Edycja pojazdu{{else}}Nowy pojazd{{end}}</h1>
-<form method="post" action="{{if .V.ID}}/vehicles/{{.V.ID}}{{else}}/vehicles{{end}}" class="card stack">
+{{template "form-errors" .Errors}}
+<form method="post" action="{{if .V.ID}}/vehicles/{{.V.ID}}{{else}}/vehicles{{end}}" class="card stack record">
   <div class="row">
-    <div class="field"><label>Typ</label><select name="kind">{{range kinds}}<option {{if eq . $.V.Kind}}selected{{end}}>{{.}}</option>{{end}}</select></div>
-    <div class="field"><label>Marka</label><input type="text" name="make" value="{{.V.Make}}" placeholder="np. Toyota">{{template "err" .Errors.make}}</div>
-    <div class="field"><label>Model</label><input type="text" name="model" value="{{.V.Model}}" placeholder="np. Yaris"></div>
-    <div class="field"><label>Nr rejestracyjny</label><input type="text" name="reg_number" value="{{.V.RegNumber}}"></div>
+    <div class="field"><label for="f-kind">Typ</label><select id="f-kind" name="kind">{{range kinds}}<option {{if eq . $.V.Kind}}selected{{end}}>{{.}}</option>{{end}}</select>{{template "err" .Errors.kind}}</div>
+    <div class="field"><label for="f-make">Marka <span class="req">wymagane</span></label><input type="text" id="f-make" name="make" value="{{.V.Make}}" placeholder="np. Toyota">{{template "err" .Errors.make}}</div>
+    <div class="field"><label for="f-model">Model</label><input type="text" id="f-model" name="model" value="{{.V.Model}}" placeholder="np. Yaris"></div>
+    <div class="field"><label for="f-reg_number">Nr rejestracyjny</label><input type="text" id="f-reg_number" name="reg_number" value="{{.V.RegNumber}}"></div>
   </div>
   <div class="row">
-    <div class="field"><label>VIN</label><input type="text" name="vin" value="{{.V.VIN}}"></div>
-    <div class="field"><label>Rok produkcji</label><input type="number" name="year" value="{{if .V.Year}}{{.V.Year}}{{end}}">{{template "err" .Errors.year}}</div>
-    <div class="field"><label>Kolor</label><input type="text" name="color" value="{{.V.Color}}"></div>
-    <div class="field"><label>Przebieg (km)</label><input type="number" name="mileage" min="0" value="{{.V.Mileage}}">{{template "err" .Errors.mileage}}</div>
+    <div class="field"><label for="f-vin">VIN</label><input type="text" id="f-vin" name="vin" value="{{.V.VIN}}"></div>
+    <div class="field"><label for="f-year">Rok produkcji</label><input type="number" class="short" id="f-year" name="year" value="{{typed .Typed "year" (or .V.Year "")}}">{{template "err" .Errors.year}}</div>
+    <div class="field"><label for="f-color">Kolor</label><input type="text" id="f-color" name="color" value="{{.V.Color}}"></div>
+    <div class="field"><label for="f-mileage">Przebieg (km)</label><input type="number" class="short" id="f-mileage" name="mileage" min="0" value="{{typed .Typed "mileage" .V.Mileage}}">{{template "err" .Errors.mileage}}</div>
   </div>
-  <div class="field"><label>Domyślny cennik (opcjonalnie)</label>
-    <select name="category_id"><option value="">— brak – ceny wpisywane przy wypożyczeniu —</option>
+  <div class="field"><label for="f-category_id">Domyślny cennik (opcjonalnie)</label>
+    <select id="f-category_id" name="category_id"><option value="">— brak – ceny wpisywane przy wypożyczeniu —</option>
       {{range .Categories}}<option value="{{.ID}}" {{if eq .ID $.V.CategoryID}}selected{{end}}>{{.Name}} · {{money .DayRate}}/doba, {{money .HourRate}}/godz.</option>{{end}}
     </select>{{template "err" .Errors.category_id}}
     <div class="hint">Ceny z tego cennika podpowiadają się przy nowym wypożyczeniu tego pojazdu. Można je wtedy zmienić.</div></div>
   <div class="row">
-    <div class="field"><label>Przegląd ważny do</label><input type="date" name="inspection_due" value="{{.V.InspectionDue}}"></div>
-    <div class="field"><label>OC ważne do</label><input type="date" name="oc_due" value="{{.V.OCDue}}"></div>
-    <div class="field"><label>AC ważne do</label><input type="date" name="ac_due" value="{{.V.ACDue}}"></div>
+    <div class="field"><label for="f-inspection_due">Przegląd ważny do</label><input type="date" id="f-inspection_due" name="inspection_due" value="{{.V.InspectionDue}}">{{template "err" .Errors.inspection_due}}</div>
+    <div class="field"><label for="f-oc_due">OC ważne do</label><input type="date" id="f-oc_due" name="oc_due" value="{{.V.OCDue}}">{{template "err" .Errors.oc_due}}</div>
+    <div class="field"><label for="f-ac_due">AC ważne do</label><input type="date" id="f-ac_due" name="ac_due" value="{{.V.ACDue}}">{{template "err" .Errors.ac_due}}</div>
   </div>
-  <div class="field"><label>Uwagi</label><textarea name="notes">{{.V.Notes}}</textarea></div>
+  <div class="field"><label for="f-notes">Uwagi</label><textarea id="f-notes" name="notes">{{.V.Notes}}</textarea></div>
   <label class="check"><input type="checkbox" name="active" value="1" {{if .V.Active}}checked{{end}}> Pojazd aktywny (dostępny do wynajmu)</label>
   <div class="form-actions"><button class="primary">Zapisz</button><a class="btn" href="{{if .V.ID}}/vehicles/{{.V.ID}}{{else}}/vehicles{{end}}">Anuluj</a></div>
 </form>

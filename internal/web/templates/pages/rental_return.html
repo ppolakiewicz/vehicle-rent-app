@@ -2,17 +2,18 @@
 <h1>{{.Title}}</h1>
 <div class="info"><b>{{.V.Name}}</b> · wydano {{dt .R.IssuedAt}} przy {{kmp .R.MileageOut}} · planowany zwrot {{dt .R.EndAt}}
   {{if .R.KmLimit}} · limit {{kmp .R.KmLimit}}{{end}}</div>
+{{template "form-errors" .Errors}}
 <form method="post" hx-post="/rentals/{{.R.ID}}/return" hx-vals='{"preview":"1"}' hx-trigger="change, input delay:500ms" hx-target="#settlement">
   <div class="two">
     <div class="card stack">
       <div class="row">
-        <div class="field"><label>Data i godzina zwrotu</label><input type="datetime-local" name="returned_at" value="{{.R.ReturnedAt}}">{{template "err" .Errors.returned_at}}</div>
-        <div class="field"><label>Stan licznika (km)</label><input type="number" name="mileage_in" min="0" value="{{deref .R.MileageIn}}" autofocus>{{template "err" .Errors.mileage_in}}</div>
-        <div class="field"><label>Poziom paliwa</label><select name="fuel_in">{{range .Fuel}}<option {{if eq . $.R.FuelIn}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+        <div class="field"><label for="f-returned_at">Data i godzina zwrotu <span class="req">wymagane</span></label><input type="datetime-local" id="f-returned_at" name="returned_at" value="{{.R.ReturnedAt}}">{{template "err" .Errors.returned_at}}</div>
+        <div class="field"><label for="f-mileage_in">Stan licznika (km) <span class="req">wymagane</span></label><input type="number" class="short" id="f-mileage_in" name="mileage_in" min="0" value="{{typed .Typed "mileage_in" (deref .R.MileageIn)}}" autofocus>{{template "err" .Errors.mileage_in}}</div>
+        <div class="field"><label for="f-fuel_in">Poziom paliwa</label><select id="f-fuel_in" name="fuel_in">{{range .Fuel}}<option {{if eq . $.R.FuelIn}}selected{{end}}>{{.}}</option>{{end}}</select></div>
       </div>
-      <div class="field"><label>Stan pojazdu, nowe uszkodzenia, uwagi</label><textarea name="condition_in">{{.R.ConditionIn}}</textarea></div>
+      <div class="field"><label for="f-condition_in">Stan pojazdu, nowe uszkodzenia, uwagi</label><textarea id="f-condition_in" name="condition_in">{{.R.ConditionIn}}</textarea></div>
       {{if .R.DepositCollected}}
-      <div class="field"><label>Zwracana kaucja (zł) – pobrano {{money .R.Deposit}}</label><input type="text" name="deposit_returned" value="{{amount .R.DepositReturned}}">
+      <div class="field"><label for="f-deposit_returned">Zwracana kaucja (zł) – pobrano {{money .R.Deposit}}</label><input type="text" class="short" id="f-deposit_returned" name="deposit_returned" value="{{typed .Typed "deposit_returned" (amount .R.DepositReturned)}}">
         {{template "err" .Errors.deposit_returned}}<div class="hint">Jeśli zatrzymujesz część kaucji (np. za szkodę), wpisz mniejszą kwotę i opisz powód w uwagach.</div></div>
       {{else}}<input type="hidden" name="deposit_returned" value="0">{{end}}
       <div class="form-actions">
@@ -20,7 +21,7 @@
         <a class="btn" href="/rentals/{{.R.ID}}">Anuluj</a>
       </div>
     </div>
-    <div class="card" id="settlement">{{template "settlement" .}}</div>
+    <div class="card" id="settlement" aria-live="polite">{{template "settlement" .}}</div>
   </div>
 </form>
 {{end}}

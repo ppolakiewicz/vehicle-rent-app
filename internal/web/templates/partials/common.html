@@ -1,5 +1,8 @@
 {{define "err"}}{{with .}}<div class="field-error">{{.}}</div>{{end}}{{end}}
 
+{{/* above a form sent back with errors; takes focus when no field can */}}
+{{define "form-errors"}}{{if .}}<div class="alert form-errors" tabindex="-1">Popraw zaznaczone pola.</div>{{end}}{{end}}
+
 {{define "status-badge"}}<span class="badge st-{{.Status}}{{if .Overdue}} st-overdue{{end}}">{{if .Overdue}}Spóźniony zwrot{{else}}{{status .Status}}{{end}}</span>{{end}}
 
 {{/* a rental's vehicle, the registration number as a plate */}}

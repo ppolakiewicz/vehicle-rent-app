@@ -170,16 +170,16 @@ func (s *Server) vehicleForm(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	s.vehicleFormRender(w, r, v, map[string]string{})
+	s.vehicleFormRender(w, r, v, &form{})
 }
 
-func (s *Server) vehicleFormRender(w http.ResponseWriter, r *http.Request, v store.Vehicle, errs map[string]string) {
+func (s *Server) vehicleFormRender(w http.ResponseWriter, r *http.Request, v store.Vehicle, f *form) {
 	cats, err := s.st.PriceCategories()
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, "vehicle_form.html", D{"Title": "Pojazd", "V": v, "Categories": cats, "Errors": errs})
+	s.render(w, r, "vehicle_form.html", D{"Title": "Pojazd", "V": v, "Categories": cats, "Errors": f.Errors, "Typed": f.typed()})
 }
 
 func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
@@ -200,7 +200,7 @@ func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
 	v.Active = f.bool("active")
 	v.Notes = f.str("notes")
 	if !f.ok() {
-		s.vehicleFormRender(w, r, v, f.Errors)
+		s.vehicleFormRender(w, r, v, f)
 		return
 	}
 	if err := s.st.SaveVehicle(&v); err != nil {
@@ -295,7 +295,7 @@ func (s *Server) equipmentSave(w http.ResponseWriter, r *http.Request) {
 	f := newForm(r)
 	e := store.Equipment{ID: pathID(r), Name: f.required("name", "Nazwa"), Stock: f.int("stock"), Price: f.money("price"), Active: f.bool("active"), Notes: f.str("notes")}
 	if !f.ok() {
-		s.render(w, r, "equipment_form.html", D{"Title": "Wyposażenie", "E": e, "Errors": f.Errors})
+		s.render(w, r, "equipment_form.html", D{"Title": "Wyposażenie", "E": e, "Errors": f.Errors, "Typed": f.typed()})
 		return
 	}
 	if err := s.st.SaveEquipment(&e); err != nil {
@@ -342,7 +342,7 @@ func (s *Server) priceSave(w http.ResponseWriter, r *http.Request) {
 	c := store.PriceCategory{ID: pathID(r), Name: f.required("name", "Nazwa"), HourRate: f.money("hour_rate"), DayRate: f.money("day_rate"),
 		KmRate: f.money("km_rate"), Deposit: f.money("deposit"), Notes: f.str("notes")}
 	if !f.ok() {
-		s.render(w, r, "price_form.html", D{"Title": "Cennik", "C": c, "Errors": f.Errors})
+		s.render(w, r, "price_form.html", D{"Title": "Cennik", "C": c, "Errors": f.Errors, "Typed": f.typed()})
 		return
 	}
 	if err := s.st.SavePriceCategory(&c); err != nil {
@@ -392,7 +392,7 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 	st.ReminderDays = int(f.int("reminder_days"))
 	st.NumberPrefix = f.required("number_prefix", "Przedrostek numeru umowy")
 	if !f.ok() {
-		s.render(w, r, "settings.html", D{"Title": "Ustawienia", "S": st, "Errors": f.Errors, "DataDir": s.opt.DataDir, "BackupDir": s.opt.BackupDir})
+		s.render(w, r, "settings.html", D{"Title": "Ustawienia", "S": st, "Errors": f.Errors, "Typed": f.typed(), "DataDir": s.opt.DataDir, "BackupDir": s.opt.BackupDir})
 		return
 	}
 	if err := s.st.SaveSettings(st); err != nil {

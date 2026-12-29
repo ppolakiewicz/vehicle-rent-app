@@ -38,8 +38,15 @@ var funcs = template.FuncMap{
 	"nl2br": func(s string) template.HTML {
 		return template.HTML(strings.ReplaceAll(template.HTMLEscapeString(s), "\n", "<br>"))
 	},
-	"kinds": func() []string { return store.VehicleKinds },
+	"kinds":       func() []string { return store.VehicleKinds },
 	"vehicleName": vehicleName,
+	// typed gives a rejected field back as the user wrote it, else its value.
+	"typed": func(m map[string]string, name string, value any) any {
+		if v, ok := m[name]; ok {
+			return v
+		}
+		return value
+	},
 	"active": func(path, prefix string) bool {
 		if prefix == "/" {
 			return path == "/"

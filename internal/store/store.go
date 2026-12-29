@@ -610,9 +610,10 @@ func (s *Store) AvailableVehicles(start, end, kind string, bufferMin int) ([]Veh
 
 // EquipmentShortage describes equipment that is not available in a period.
 type EquipmentShortage struct {
-	Name      string
-	Requested int64
-	Available int64
+	EquipmentID int64
+	Name        string
+	Requested   int64
+	Available   int64
 }
 
 // EquipmentAvailable returns how many pieces of each equipment are free in
