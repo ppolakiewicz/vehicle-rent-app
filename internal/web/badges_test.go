@@ -14,23 +14,26 @@ import (
 // "wolny" and "zajęty", "Anulowany" and "Spóźniony zwrot" must not share a
 // background; a late rental has st-issued too, so st-overdue has to win.
 func TestStatusBadgesDiffer(t *testing.T) {
-	tokens, rest := cssTokens(t)
+	themes, rest := cssThemes(t)
+	// rule returns the position of the class rule and the token of its background.
 	rule := func(class string) (int, string) {
 		m := regexp.MustCompile(`(?m)^\.` + class + `\s*\{[^}]*?background:\s*var\((--[\w-]+)\)`).FindStringSubmatchIndex(rest)
 		if m == nil {
 			t.Fatalf("app.css: no background for .%s", class)
 		}
-		return m[0], tokens[rest[m[2]:m[3]]]
+		return m[0], rest[m[2]:m[3]]
 	}
 	_, free := rule("st-free")
 	issuedAt, issued := rule("st-issued")
 	_, cancelled := rule("st-cancelled")
 	overdueAt, overdue := rule("st-overdue")
-	if free == issued {
-		t.Errorf("st-free and st-issued share the background #%s", free)
-	}
-	if cancelled == overdue {
-		t.Errorf("st-cancelled and st-overdue share the background #%s", overdue)
+	for scheme, tokens := range themes {
+		if tokens[free] == tokens[issued] {
+			t.Errorf("%s: st-free and st-issued share the background #%s", scheme, tokens[free])
+		}
+		if tokens[cancelled] == tokens[overdue] {
+			t.Errorf("%s: st-cancelled and st-overdue share the background #%s", scheme, tokens[overdue])
+		}
 	}
 	if overdueAt < issuedAt {
 		t.Error("st-overdue must come after st-issued")

@@ -2,6 +2,7 @@ package web
 
 import (
 	"io/fs"
+	"maps"
 	"math"
 	"regexp"
 	"strconv"
@@ -9,24 +10,75 @@ import (
 	"testing"
 )
 
-// cssTokens returns the hex colours declared in the :root block of the
-// stylesheet and the stylesheet without that block.
-func cssTokens(t *testing.T) (map[string]string, string) {
+// cssTokens returns the hex colours of the two :root blocks of the stylesheet,
+// the light one and the one for the dark scheme, each as written, and the
+// stylesheet without both blocks.
+func cssTokens(t *testing.T) (light, dark map[string]string, rest string) {
 	t.Helper()
 	b, err := assets.ReadFile("static/app.css")
 	if err != nil {
 		t.Fatal(err)
 	}
 	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(b), "")
-	roots := regexp.MustCompile(`(?s):root\s*\{(.*?)\}`).FindAllStringSubmatch(css, -1)
+	darkRe := regexp.MustCompile(`@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{\s*:root\s*\{([^{}]*)\}\s*\}`)
+	rootRe := regexp.MustCompile(`:root\s*\{([^{}]*)\}`)
+	darks := darkRe.FindAllStringSubmatchIndex(css, -1)
+	if len(darks) != 1 {
+		t.Fatalf("app.css: want one :root block for the dark scheme, got %d", len(darks))
+	}
+	d := darks[0]
+	rest = css[:d[0]] + css[d[1]:]
+	roots := rootRe.FindAllStringSubmatchIndex(rest, -1)
 	if len(roots) != 1 {
-		t.Fatalf("app.css: want one :root block, got %d", len(roots))
+		t.Fatalf("app.css: want one light :root block, got %d", len(roots))
 	}
-	tokens := map[string]string{}
-	for _, m := range regexp.MustCompile(`(--[\w-]+)\s*:\s*#([0-9a-fA-F]{6})\s*;`).FindAllStringSubmatch(roots[0][1], -1) {
-		tokens[m[1]] = m[2]
+	l := roots[0]
+	if before := rest[:l[0]]; strings.Count(before, "{") != strings.Count(before, "}") {
+		t.Fatal("app.css: the light :root block must not be inside another block")
 	}
-	return tokens, strings.Replace(css, roots[0][0], "", 1)
+	// the same specificity: the later block wins
+	if d[0] < l[0] {
+		t.Fatal("app.css: the dark :root block must follow the light one")
+	}
+	read := func(block, scheme string) map[string]string {
+		if !regexp.MustCompile(`(^|;)\s*color-scheme\s*:\s*` + scheme + `\s*;`).MatchString(block) {
+			t.Errorf("app.css: the %s :root block must declare color-scheme: %s", scheme, scheme)
+		}
+		tokens := map[string]string{}
+		for _, m := range regexp.MustCompile(`(--[\w-]+)\s*:\s*#([0-9a-fA-F]{6})\s*;`).FindAllStringSubmatch(block, -1) {
+			tokens[m[1]] = m[2]
+		}
+		return tokens
+	}
+	light = read(rest[l[2]:l[3]], "light")
+	dark = read(css[d[2]:d[3]], "dark")
+	return light, dark, rest[:l[0]] + rest[l[1]:]
+}
+
+// cssThemes returns the colours in effect in each scheme, as the browser sees
+// them: the dark one is the light one overridden by the dark block.
+func cssThemes(t *testing.T) (map[string]map[string]string, string) {
+	t.Helper()
+	light, dark, rest := cssTokens(t)
+	both := maps.Clone(light)
+	maps.Copy(both, dark)
+	return map[string]map[string]string{"light": light, "dark": both}, rest
+}
+
+// Every colour has its dark value; only a registration plate looks like a real
+// one in both schemes. A token only the dark block knows is a typing mistake.
+func TestDarkTokensComplete(t *testing.T) {
+	light, dark, _ := cssTokens(t)
+	for name := range light {
+		if _, ok := dark[name]; !ok && !strings.HasPrefix(name, "--plate-") {
+			t.Errorf("app.css: no dark value for %s", name)
+		}
+	}
+	for name := range dark {
+		if _, ok := light[name]; !ok {
+			t.Errorf("app.css: dark token %s is not in the light block", name)
+		}
+	}
 }
 
 // luminance is the WCAG relative luminance of an "rrggbb" colour.
@@ -54,7 +106,13 @@ func TestContrast(t *testing.T) {
 	if got := contrast("000000", "ffffff"); math.Abs(got-21) > 0.01 {
 		t.Fatalf("contrast(black, white) = %.2f, want 21", got)
 	}
-	tokens, _ := cssTokens(t)
+	themes, _ := cssThemes(t)
+	for scheme, tokens := range themes {
+		t.Run(scheme, func(t *testing.T) { testContrast(t, tokens) })
+	}
+}
+
+func testContrast(t *testing.T, tokens map[string]string) {
 	check := func(min float64, fg string, backgrounds ...string) {
 		for _, bg := range backgrounds {
 			f, b := tokens[fg], tokens[bg]
@@ -83,12 +141,12 @@ func TestContrast(t *testing.T) {
 
 // A dark theme must only need other token values.
 func TestColoursOnlyInTokens(t *testing.T) {
-	_, rest := cssTokens(t)
+	_, _, rest := cssTokens(t)
 	colour := regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(|:\s*(white|black)\b`)
 	for _, line := range strings.Split(rest, "\n") {
 		// "#timeline" and other id selectors are not colours
 		if m := colour.FindString(line); m != "" {
-			t.Errorf("app.css: colour outside :root: %q in %q", m, strings.TrimSpace(line))
+			t.Errorf("app.css: colour outside the :root blocks: %q in %q", m, strings.TrimSpace(line))
 		}
 	}
 }
