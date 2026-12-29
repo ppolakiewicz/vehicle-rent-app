@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 )
 
 var (
@@ -242,7 +243,10 @@ func rentalForm(extra url.Values) url.Values {
 	return f
 }
 
-func TestRentalFormErrors(t *testing.T) {
+// The fake clock keeps the rentals in the future whenever the test runs.
+func TestRentalFormErrors(t *testing.T) { synctest.Test(t, testRentalFormErrors) }
+
+func testRentalFormErrors(t *testing.T) {
 	s := sampleData(t)
 	// the only child seat is taken in 2032
 	postAll(t, s, post{"/rentals", rentalForm(url.Values{"start_at": {"2032-01-01T10:00"}, "end_at": {"2032-01-02T10:00"}, "eq_1": {"1"}})})

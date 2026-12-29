@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 
 	"vehicle-rent-app/internal/store"
 )
@@ -154,7 +155,10 @@ func TestEditKeepsWithdrawnEquipment(t *testing.T) {
 }
 
 // What the rental has stays saveable; anything more is checked as usual.
-func TestWithdrawnEquipmentLimits(t *testing.T) {
+// The fake clock keeps the rentals in the future whenever the test runs.
+func TestWithdrawnEquipmentLimits(t *testing.T) { synctest.Test(t, testWithdrawnEquipmentLimits) }
+
+func testWithdrawnEquipmentLimits(t *testing.T) {
 	other := url.Values{"vehicle_id": {"3"}, "start_at": {"2031-01-02T12:00"}, "end_at": {"2031-01-03T10:00"}, "eq_1": {"2"}}
 
 	s := seatsAt(t)
@@ -181,7 +185,12 @@ func TestWithdrawnEquipmentLimits(t *testing.T) {
 
 // Random edits of two rentals: a save never gives a rental more pieces than it
 // had or than are in stock, and newly claimed time stays within them too.
+// The fake clock keeps the rentals in the future whenever the test runs.
 func TestWithdrawnEquipmentNeverGrows(t *testing.T) {
+	synctest.Test(t, testWithdrawnEquipmentNeverGrows)
+}
+
+func testWithdrawnEquipmentNeverGrows(t *testing.T) {
 	at := func(h int) string { return "2031-01-0" + strconv.Itoa(1+h/24) + "T" + pad2(h%24) + ":00" }
 	for seed := range int64(20) {
 		rnd := rand.New(rand.NewSource(seed))
