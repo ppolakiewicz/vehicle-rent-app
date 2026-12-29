@@ -12,7 +12,7 @@
   <thead><tr><th scope="col">Klient</th><th scope="col">Telefon</th><th scope="col">E-mail</th><th scope="col">Dokument / NIP</th></tr></thead>
   <tbody>
   {{range .Customers}}
-    <tr class="click" onclick="location='/customers/{{.ID}}'"><td><a href="/customers/{{.ID}}"><b>{{.Name}}</b></a></td><td>{{.Phone}}</td><td>{{.Email}}</td>
+    <tr class="click" onclick="location='/customers/{{.ID}}'"><td><a href="/customers/{{.ID}}"><b>{{.Name}}</b></a></td><td class="nowrap">{{.Phone}}</td><td>{{.Email}}</td>
       <td>{{if eq .Kind "company"}}NIP {{.NIP}}{{else}}{{.IDDocument}}{{end}}</td></tr>
   {{else}}<tr><td colspan="4" class="empty">Brak klientów.</td></tr>{{end}}
   </tbody>
