@@ -13,11 +13,7 @@
 </div>
 {{end}}
 
-<div class="stats">
-  <div class="stat"><b>{{.D.ActiveCount}}</b><span>pojazdów u klientów</span></div>
-  <div class="stat"><b>{{.D.ReservedCount}}</b><span>rezerwacji</span></div>
-  <div class="stat"><b>{{.D.VehicleCount}}</b><span>pojazdów we flocie</span></div>
-</div>
+<p class="summary"><a href="/rentals?status=issued">U klientów: {{.D.ActiveCount}}</a> · <a href="/rentals?status=reserved">Rezerwacje: {{.D.ReservedCount}}</a> · <a href="/vehicles">Pojazdy: {{.D.VehicleCount}}</a></p>
 
 {{if .D.Overdue}}
 <div class="card" style="border-color:var(--st-overdue)">
@@ -31,7 +27,7 @@
     <h2>Do wydania dziś</h2>
     {{range .D.PickupsToday}}
       <div class="eq-row">
-        <div class="name"><a href="/rentals/{{.ID}}"><b>{{.VehicleName}}</b></a><br><span class="muted">{{.CustomerName}} · {{dt .StartAt}}</span>
+        <div class="name"><a href="/rentals/{{.ID}}"><b>{{template "vehicle-name" .}}</b></a><br><span class="muted">{{.CustomerName}} · {{dt .StartAt}}</span>
           {{if lt .StartAt $.Today}}<br><span class="late">termin wydania minął</span>{{end}}</div>
         <a class="btn small" href="/rentals/{{.ID}}/issue">Wydaj</a>
       </div>
@@ -41,7 +37,7 @@
     <h2>Zwroty dziś</h2>
     {{range .D.ReturnsToday}}
       <div class="eq-row">
-        <div class="name"><a href="/rentals/{{.ID}}"><b>{{.VehicleName}}</b></a><br><span class="muted">{{.CustomerName}} · do {{dt .EndAt}}</span></div>
+        <div class="name"><a href="/rentals/{{.ID}}"><b>{{template "vehicle-name" .}}</b></a><br><span class="muted">{{.CustomerName}} · do {{dt .EndAt}}</span></div>
         <a class="btn small" href="/rentals/{{.ID}}/return">Przyjmij zwrot</a>
       </div>
     {{else}}<p class="muted">Brak zwrotów na dziś.</p>{{end}}
@@ -52,13 +48,13 @@
   <div class="card">
     <h2>Najbliższe rezerwacje (7 dni)</h2>
     {{range .D.Upcoming}}
-      <div class="eq-row"><div class="name"><a href="/rentals/{{.ID}}"><b>{{dt .StartAt}}</b> · {{.VehicleName}}</a><br><span class="muted">{{.CustomerName}}</span></div></div>
+      <div class="eq-row"><div class="name"><a href="/rentals/{{.ID}}"><b>{{dt .StartAt}}</b> · {{template "vehicle-name" .}}</a><br><span class="muted">{{.CustomerName}}</span></div></div>
     {{else}}<p class="muted">Brak rezerwacji w najbliższym tygodniu.</p>{{end}}
   </div>
   <div class="card">
     <h2>Przeglądy i ubezpieczenia ({{.S.ReminderDays}} dni)</h2>
     {{range .D.Reminders}}
-      <div class="eq-row"><div class="name"><a href="/vehicles/{{.VehicleID}}">{{.Vehicle}}</a><br><span class="muted">{{.What}}</span></div>
+      <div class="eq-row"><div class="name"><a href="/vehicles/{{.VehicleID}}">{{vehicleName .Vehicle .Reg}}</a><br><span class="muted">{{.What}}</span></div>
         <span class="{{if .Overdue}}late{{end}}">{{date .Due}}{{if .Overdue}} – po terminie!{{end}}</span></div>
     {{else}}<p class="muted">Nic nie wygasa w najbliższym czasie.</p>{{end}}
   </div>

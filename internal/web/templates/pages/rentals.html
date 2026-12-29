@@ -10,7 +10,7 @@
     <a href="/rentals?status=" class="{{if eq .Status ""}}on{{end}}">Wszystkie</a>
   </div>
   <input type="hidden" name="status" value="{{.Status}}">
-  <input type="search" name="q" value="{{.Q}}" placeholder="Szukaj: numer, klient, pojazd, rejestracja…"
+  <input type="search" name="q" aria-label="Szukaj wypożyczeń" value="{{.Q}}" placeholder="Szukaj: numer, klient, pojazd, rejestracja…"
     hx-get="/rentals" hx-trigger="input changed delay:300ms" hx-target="#rows" hx-include="closest form">
 </form>
 <div id="rows">{{template "rental-rows" .}}</div>

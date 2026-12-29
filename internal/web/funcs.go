@@ -39,6 +39,7 @@ var funcs = template.FuncMap{
 		return template.HTML(strings.ReplaceAll(template.HTMLEscapeString(s), "\n", "<br>"))
 	},
 	"kinds": func() []string { return store.VehicleKinds },
+	"vehicleName": vehicleName,
 	"active": func(path, prefix string) bool {
 		if prefix == "/" {
 			return path == "/"
@@ -57,4 +58,25 @@ var funcs = template.FuncMap{
 		return strings.TrimSuffix(core.FormatAmount(*p*100), ",00") + " km"
 	},
 	"thousands": func(n int64) string { return strings.TrimSuffix(core.FormatAmount(n*100), ",00") },
+}
+
+// trimReg cuts the " (<reg>)" ending off a vehicle name. A name without a
+// registration number stays as it is, whatever brackets it has.
+func trimReg(name, reg string) string {
+	if reg == "" {
+		return name
+	}
+	return strings.TrimSuffix(name, " ("+reg+")")
+}
+
+// vehicleName shows the registration number of a vehicle name as a plate.
+func vehicleName(name, reg string) template.HTML {
+	out := template.HTMLEscapeString(trimReg(name, reg))
+	if reg != "" {
+		if out != "" {
+			out += " "
+		}
+		out += `<span class="plate">` + template.HTMLEscapeString(reg) + `</span>`
+	}
+	return template.HTML(out)
 }

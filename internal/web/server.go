@@ -216,8 +216,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 	data["Path"] = r.URL.Path
 	data["Version"] = s.opt.Version
 	if c, err := r.Cookie("flash"); err == nil {
-		if v, err := url.QueryUnescape(c.Value); err == nil {
+		kind, value, _ := strings.Cut(c.Value, ":")
+		if v, err := url.QueryUnescape(value); err == nil && flashClasses[kind] != "" {
 			data["Flash"] = v
+			data["FlashClass"] = flashClasses[kind]
 		}
 		http.SetCookie(w, &http.Cookie{Name: "flash", Path: "/", MaxAge: -1})
 	}
@@ -242,13 +244,33 @@ func (s *Server) renderPartial(w http.ResponseWriter, page, name string, data D)
 	}
 }
 
-func flash(w http.ResponseWriter, msg string) {
-	http.SetCookie(w, &http.Cookie{Name: "flash", Value: url.QueryEscape(msg), Path: "/", MaxAge: 60})
+// The kind of a message about an operation decides how it looks.
+const (
+	flashDone    = "done"    // confirmation
+	flashRefused = "refused" // refusal or error
+	flashWarning = "warning" // done, but something needs attention
+)
+
+var flashClasses = map[string]string{flashDone: "flash", flashRefused: "alert", flashWarning: "warnbox"}
+
+func flash(w http.ResponseWriter, kind, msg string) {
+	http.SetCookie(w, &http.Cookie{Name: "flash", Value: kind + ":" + url.QueryEscape(msg), Path: "/", MaxAge: 60})
 }
 
+// redirect goes to another page and confirms the operation there (msg "" = no
+// message).
 func redirect(w http.ResponseWriter, r *http.Request, to, msg string) {
+	redirectWith(w, r, to, flashDone, msg)
+}
+
+// refuse is redirect for an operation which was not done.
+func refuse(w http.ResponseWriter, r *http.Request, to, msg string) {
+	redirectWith(w, r, to, flashRefused, msg)
+}
+
+func redirectWith(w http.ResponseWriter, r *http.Request, to, kind, msg string) {
 	if msg != "" {
-		flash(w, msg)
+		flash(w, kind, msg)
 	}
 	http.Redirect(w, r, to, http.StatusSeeOther)
 }

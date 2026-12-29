@@ -1,8 +1,9 @@
 {{define "content"}}
 <div class="head"><h1>Cennik</h1><a class="btn primary" href="/prices/new">{{template "icon" "plus"}} Dodaj cennik</a></div>
 <p class="muted">Cennik to szablon cen: przy nowym wypożyczeniu ceny wczytują się z domyślnego cennika pojazdu albo z cennika wybranego w formularzu i można je zmienić ręcznie. Zmiana cennika nie zmienia istniejących wypożyczeń. Ceny netto – VAT {{rate .S.VATRate}}% doliczany jest przy wycenie.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Lista cenników">
 <table class="list">
-  <thead><tr><th>Nazwa</th><th class="num">Doba</th><th class="num">Godzina</th><th class="num">Km ponad limit</th><th class="num">Kaucja</th><th class="num">Pojazdów</th><th></th></tr></thead>
+  <thead><tr><th scope="col">Nazwa</th><th scope="col" class="num">Doba</th><th scope="col" class="num">Godzina</th><th scope="col" class="num">Km ponad limit</th><th scope="col" class="num">Kaucja</th><th scope="col" class="num">Pojazdów</th><th scope="col"><span class="sr-only">Akcje</span></th></tr></thead>
   <tbody>
   {{range .Categories}}
     <tr><td><b>{{.Name}}</b>{{with .Notes}}<br><span class="muted">{{.}}</span>{{end}}</td><td class="num">{{money .DayRate}}</td><td class="num">{{money .HourRate}}</td>
@@ -11,4 +12,5 @@
   {{else}}<tr><td colspan="7" class="empty">Brak cenników. Nie są wymagane – ceny można wpisywać przy każdym wypożyczeniu – ale ułatwiają pracę. Dodaj np. „Samochody osobowe”, „Quady”.</td></tr>{{end}}
   </tbody>
 </table>
+</div>
 {{end}}

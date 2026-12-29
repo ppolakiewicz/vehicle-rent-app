@@ -1,17 +1,19 @@
 {{define "content"}}
 <div class="head"><h1>Pojazdy</h1><a class="btn primary" href="/vehicles/new">{{template "icon" "plus"}} Dodaj pojazd</a></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Lista pojazdów">
 <table class="list">
-  <thead><tr><th>Pojazd</th><th>Typ</th><th>Cennik</th><th class="num">Przebieg</th><th>Przegląd</th><th>OC</th><th>Teraz</th></tr></thead>
+  <thead><tr><th scope="col">Pojazd</th><th scope="col">Typ</th><th scope="col">Cennik</th><th scope="col" class="num">Przebieg</th><th scope="col">Przegląd</th><th scope="col">OC</th><th scope="col">Teraz</th></tr></thead>
   <tbody>
   {{range .Vehicles}}
     <tr class="click {{if not .Active}}inactive{{end}}" onclick="location='/vehicles/{{.ID}}'">
-      <td><a href="/vehicles/{{.ID}}"><b>{{.Name}}</b></a>{{if not .Active}} <span class="muted">(wycofany)</span>{{end}}</td>
+      <td><a href="/vehicles/{{.ID}}"><b>{{vehicleName .Name .RegNumber}}</b></a>{{if not .Active}} <span class="muted">(wycofany)</span>{{end}}</td>
       <td>{{.Kind}}</td><td>{{if .CategoryName}}{{.CategoryName}}{{else}}<span class="muted">—</span>{{end}}</td><td class="num">{{km .Mileage}} km</td>
-      <td class="{{if and .InspectionDue (lt .InspectionDue $.Today)}}late{{end}}">{{date .InspectionDue}}</td>
-      <td class="{{if and .OCDue (lt .OCDue $.Today)}}late{{end}}">{{date .OCDue}}</td>
+      <td>{{if and .InspectionDue (lt .InspectionDue $.Today)}}<span class="late">{{date .InspectionDue}} <span class="nowrap">po terminie</span></span>{{else}}{{date .InspectionDue}}{{end}}</td>
+      <td>{{if and .OCDue (lt .OCDue $.Today)}}<span class="late">{{date .OCDue}} <span class="nowrap">po terminie</span></span>{{else}}{{date .OCDue}}{{end}}</td>
       <td>{{with index $.State .ID}}{{if eq . "blocked"}}<span class="badge st-blocked">serwis</span>{{else}}<span class="badge st-issued">zajęty</span>{{end}}{{else}}{{if .Active}}<span class="badge st-free">wolny</span>{{end}}{{end}}</td>
     </tr>
   {{else}}<tr><td colspan="7" class="empty">Brak pojazdów. {{if true}}<a href="/vehicles/new">Dodaj pierwszy pojazd</a>.{{end}}</td></tr>{{end}}
   </tbody>
 </table>
+</div>
 {{end}}

@@ -21,7 +21,7 @@
       <h2>Najem</h2>
       <table class="kv">
         <tr><th>Klient</th><td><a href="/customers/{{.C.ID}}">{{.C.Name}}</a>{{with .C.Phone}} · {{.}}{{end}}</td></tr>
-        <tr><th>Pojazd</th><td><a href="/vehicles/{{.V.ID}}">{{.V.Name}}</a> <span class="muted">({{.V.Kind}})</span></td></tr>
+        <tr><th>Pojazd</th><td><a href="/vehicles/{{.V.ID}}">{{vehicleName .V.Name .V.RegNumber}}</a> <span class="muted">({{.V.Kind}})</span></td></tr>
         <tr><th>Termin</th><td>{{dt .R.StartAt}} – {{dt .R.EndAt}}</td></tr>
         <tr><th>Rozliczenie</th><td>{{billing .R.Billing}} · {{money .R.DayRate}} / doba, {{money .R.HourRate}} / godz. (netto)</td></tr>
         <tr><th>Limit km</th><td>{{if .R.KmLimit}}{{kmp .R.KmLimit}}, ponad limit {{money .R.KmRate}} netto/km{{else}}bez limitu{{end}}</td></tr>

@@ -100,7 +100,7 @@ func (s *Server) rentalEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !rt.Active() {
-		redirect(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Zakończonego lub anulowanego wypożyczenia nie można edytować.")
+		refuse(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Zakończonego lub anulowanego wypożyczenia nie można edytować.")
 		return
 	}
 	in := rentalInput{ID: rt.ID, Number: rt.Number, Status: rt.Status, CustomerID: rt.CustomerID, VehicleID: rt.VehicleID,
@@ -338,7 +338,7 @@ func (s *Server) rentalSave(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !existing.Active() {
-			redirect(w, r, "/rentals/"+strconv.FormatInt(in.ID, 10), "Tego wypożyczenia nie można już zmieniać.")
+			refuse(w, r, "/rentals/"+strconv.FormatInt(in.ID, 10), "Tego wypożyczenia nie można już zmieniać.")
 			return
 		}
 		in.Status, in.Number = existing.Status, existing.Number
@@ -412,7 +412,7 @@ func (s *Server) rentalIssueForm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rt.Status != store.StatusReserved {
-		redirect(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Pojazd został już wydany albo rezerwacja jest anulowana.")
+		refuse(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Pojazd został już wydany albo rezerwacja jest anulowana.")
 		return
 	}
 	v, _ := s.st.Vehicle(rt.VehicleID)
@@ -434,7 +434,7 @@ func (s *Server) rentalIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	back := "/rentals/" + strconv.FormatInt(rt.ID, 10)
 	if rt.Status != store.StatusReserved {
-		redirect(w, r, back, "Pojazd został już wydany albo rezerwacja jest anulowana.")
+		refuse(w, r, back, "Pojazd został już wydany albo rezerwacja jest anulowana.")
 		return
 	}
 	f := newForm(r)
@@ -453,7 +453,7 @@ func (s *Server) rentalIssue(w http.ResponseWriter, r *http.Request) {
 	}
 	// make sure the vehicle is not still out with someone else
 	if cf, _ := s.st.VehicleConflicts(rt.VehicleID, rt.StartAt, rt.EndAt, 0, rt.ID); len(cf) > 0 {
-		redirect(w, r, back, "Nie można wydać – pojazd jest w tym czasie zajęty: "+cf[0].Label+".")
+		refuse(w, r, back, "Nie można wydać – pojazd jest w tym czasie zajęty: "+cf[0].Label+".")
 		return
 	}
 	rt.Status = store.StatusIssued
@@ -471,7 +471,7 @@ func (s *Server) rentalReturnForm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rt.Status != store.StatusIssued && rt.Status != store.StatusReturned {
-		redirect(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Zwrot jest możliwy tylko dla wydanego pojazdu.")
+		refuse(w, r, "/rentals/"+strconv.FormatInt(rt.ID, 10), "Zwrot jest możliwy tylko dla wydanego pojazdu.")
 		return
 	}
 	if rt.Status == store.StatusIssued {
@@ -498,7 +498,7 @@ func (s *Server) rentalReturn(w http.ResponseWriter, r *http.Request) {
 	}
 	back := "/rentals/" + strconv.FormatInt(rt.ID, 10)
 	if rt.Status != store.StatusIssued && rt.Status != store.StatusReturned {
-		redirect(w, r, back, "Zwrot jest możliwy tylko dla wydanego pojazdu.")
+		refuse(w, r, back, "Zwrot jest możliwy tylko dla wydanego pojazdu.")
 		return
 	}
 	f := newForm(r)
@@ -543,7 +543,7 @@ func (s *Server) rentalCancel(w http.ResponseWriter, r *http.Request) {
 	}
 	back := "/rentals/" + strconv.FormatInt(rt.ID, 10)
 	if rt.Status != store.StatusReserved {
-		redirect(w, r, back, "Anulować można tylko rezerwację (pojazd jeszcze nie wydany).")
+		refuse(w, r, back, "Anulować można tylko rezerwację (pojazd jeszcze nie wydany).")
 		return
 	}
 	rt.Status = store.StatusCancelled
@@ -567,7 +567,7 @@ func (s *Server) rentalRestore(w http.ResponseWriter, r *http.Request) {
 	}
 	st, _ := s.st.Settings()
 	if cf, _ := s.st.VehicleConflicts(rt.VehicleID, rt.StartAt, rt.EndAt, st.BufferMinutes, rt.ID); len(cf) > 0 {
-		redirect(w, r, back, "Nie można przywrócić – pojazd jest już zajęty w tym terminie ("+cf[0].Label+").")
+		refuse(w, r, back, "Nie można przywrócić – pojazd jest już zajęty w tym terminie ("+cf[0].Label+").")
 		return
 	}
 	rt.Status = store.StatusReserved

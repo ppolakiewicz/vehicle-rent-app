@@ -112,7 +112,7 @@ func (s *Server) customerSave(w http.ResponseWriter, r *http.Request) {
 func (s *Server) customerDelete(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r)
 	if err := s.st.DeleteCustomer(id); err != nil {
-		redirect(w, r, "/customers/"+strconv.FormatInt(id, 10), deleteMsg(err, "klient"))
+		refuse(w, r, "/customers/"+strconv.FormatInt(id, 10), deleteMsg(err, "klient"))
 		return
 	}
 	redirect(w, r, "/customers", "Usunięto klienta.")
@@ -213,7 +213,7 @@ func (s *Server) vehicleSave(w http.ResponseWriter, r *http.Request) {
 func (s *Server) vehicleDelete(w http.ResponseWriter, r *http.Request) {
 	id := pathID(r)
 	if err := s.st.DeleteVehicle(id); err != nil {
-		redirect(w, r, "/vehicles/"+strconv.FormatInt(id, 10), deleteMsg(err, "pojazd")+" Możesz go oznaczyć jako nieaktywny (odznacz „Pojazd aktywny” w edycji).")
+		refuse(w, r, "/vehicles/"+strconv.FormatInt(id, 10), deleteMsg(err, "pojazd")+" Możesz go oznaczyć jako nieaktywny (odznacz „Pojazd aktywny” w edycji).")
 		return
 	}
 	redirect(w, r, "/vehicles", "Usunięto pojazd.")
@@ -232,14 +232,15 @@ func (s *Server) blockAdd(w http.ResponseWriter, r *http.Request) {
 	}
 	if !f.ok() {
 		for _, e := range f.Errors {
-			redirect(w, r, back, e)
+			refuse(w, r, back, e)
 			return
 		}
 	}
-	msg := "Dodano blokadę."
+	kind, msg := flashDone, "Dodano blokadę."
 	if cf, _ := s.st.VehicleConflicts(id, b.StartAt, b.EndAt, 0, 0); len(cf) > 0 {
 		for _, c := range cf {
 			if c.Kind == "rental" {
+				kind = flashWarning
 				msg = "Dodano blokadę. Uwaga: w tym czasie jest wypożyczenie " + c.Label + " – przenieś je na inny pojazd."
 				break
 			}
@@ -249,7 +250,7 @@ func (s *Server) blockAdd(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	redirect(w, r, back, msg)
+	redirectWith(w, r, back, kind, msg)
 }
 
 func (s *Server) blockDelete(w http.ResponseWriter, r *http.Request) {
@@ -306,7 +307,7 @@ func (s *Server) equipmentSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) equipmentDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.st.DeleteEquipment(pathID(r)); err != nil {
-		redirect(w, r, "/equipment", deleteMsg(err, "to wyposażenie")+" Możesz je oznaczyć jako nieaktywne.")
+		refuse(w, r, "/equipment", deleteMsg(err, "to wyposażenie")+" Możesz je oznaczyć jako nieaktywne.")
 		return
 	}
 	redirect(w, r, "/equipment", "Usunięto wyposażenie.")
@@ -353,7 +354,7 @@ func (s *Server) priceSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) priceDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.st.DeletePriceCategory(pathID(r)); err != nil {
-		redirect(w, r, "/prices", "Błąd usuwania: "+err.Error())
+		refuse(w, r, "/prices", "Błąd usuwania: "+err.Error())
 		return
 	}
 	redirect(w, r, "/prices", "Usunięto cennik.")
@@ -403,12 +404,12 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) settingsBackup(w http.ResponseWriter, r *http.Request) {
 	if s.opt.Backup == nil {
-		redirect(w, r, "/settings", "Kopie zapasowe nie są dostępne.")
+		refuse(w, r, "/settings", "Kopie zapasowe nie są dostępne.")
 		return
 	}
 	p, err := s.opt.Backup()
 	if err != nil {
-		redirect(w, r, "/settings", "Nie udało się zrobić kopii: "+err.Error())
+		refuse(w, r, "/settings", "Nie udało się zrobić kopii: "+err.Error())
 		return
 	}
 	redirect(w, r, "/settings", "Zrobiono kopię zapasową: "+p)
@@ -422,7 +423,7 @@ func (s *Server) settingsOpenFolder(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.opt.OpenFolder != nil {
 		if err := s.opt.OpenFolder(dir); err != nil {
-			redirect(w, r, "/settings", "Nie udało się otworzyć folderu: "+err.Error())
+			refuse(w, r, "/settings", "Nie udało się otworzyć folderu: "+err.Error())
 			return
 		}
 	}
