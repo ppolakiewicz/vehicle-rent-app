@@ -191,9 +191,12 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 /* a checkbox which stands in a row of fields, level with their boxes */
 .check-field { display: flex; align-items: center; align-self: start; min-height: 2.25rem; margin-top: calc(1.125rem + 4px); }
 /* a label which wraps must not push its box below the others: level the boxes.
-   Not where a message, a hint or a text area makes the fields uneven */
+   Where a message, a hint or a text area makes the fields uneven, the bottoms
+   cannot be used; a row with a message or a hint keeps two lines for each label */
 .row:not(:has(.field-error, .hint, textarea)) { align-items: end; }
 .row:not(:has(.field-error, .hint, textarea)) > .check-field { align-self: end; margin-top: 0; }
+.row:has(.hint, .field-error) > .field > :is(label:not(.check), .group-label) { min-height: 2.25rem; align-content: end; }
+.row:has(.hint, .field-error) > .check-field { margin-top: calc(2.25rem + 4px); }
 .hint { color: var(--text-2); font-size: 0.8125rem; line-height: 1.125rem; margin-top: 4px; }
 .form-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .searchbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
