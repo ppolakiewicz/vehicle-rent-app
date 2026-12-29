@@ -181,14 +181,15 @@ textarea { min-height: 72px; resize: vertical; }
 .check input, .radios input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .radios { display: flex; gap: 16px; flex-wrap: wrap; padding: 8px 0; }
 .radios label { display: flex; gap: 8px; align-items: center; font-weight: normal; font-size: 0.9375rem; margin: 0; }
+/* the block labels of a stacked form must not take radios and checkboxes apart */
+form.stack .radios label, form.stack label.check { display: flex; font-weight: normal; font-size: 0.9375rem; margin: 0; }
 .field-error { color: var(--danger); font-size: 0.8125rem; line-height: 1.125rem; margin-top: 4px; }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid var(--danger); }
 /* forms of the records: not wider than comfortable to read, short values in short fields */
-.record { max-width: 56rem; }
+.record, .form-errors:has(+ .record) { max-width: 56rem; }
 .field input.short { max-width: 11rem; }
 /* a checkbox which stands in a row of fields, level with their boxes */
-.check-field { align-self: end; min-height: 2.25rem; display: flex; align-items: center; }
-.check-field .check { margin: 0; }
+.check-field { display: flex; align-items: center; align-self: start; min-height: 2.25rem; margin-top: calc(1.125rem + 4px); }
 .hint { color: var(--text-2); font-size: 0.8125rem; line-height: 1.125rem; margin-top: 4px; }
 .form-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .searchbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -200,6 +201,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .eq-row:last-child { border-bottom: 0; }
 .eq-row .name { flex: 1; min-width: 10rem; overflow-wrap: anywhere; }
 .eq-row input { width: 80px; }
+.eq-inputs { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .eq-row input.eq-price { width: 100px; }
 .eq-row .field-error { flex-basis: 100%; margin: 0; text-align: right; }
 /* two columns: the quote stays on the screen. In a low window the quote itself
