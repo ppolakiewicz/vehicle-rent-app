@@ -1,5 +1,6 @@
-/* All colours are tokens in :root (checked by TestContrast in css_test.go);
-   do not write colour values anywhere else in this file. */
+/* All colours are tokens in the two :root blocks, the light one and the one for
+   the dark scheme of Windows (checked by css_test.go); do not write colour
+   values anywhere else in this file. */
 :root {
   color-scheme: light;
 
@@ -41,6 +42,48 @@
   --st-warn-bg: #fdf1cf;
   --st-info: #1b4396;
   --st-info-bg: #e3ebfd;
+}
+
+/* Windows set to the dark app mode: the same tokens, other values. Without
+   --plate-*: a registration plate looks like a real one. color-scheme darkens
+   what the browser draws itself (lists, date pickers, scrollbars). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #16181d;
+    --card: #21242b;
+    --side: #1b1e24;
+    --fill: #2c303a;
+    --text: #eceef2;
+    --text-2: #a9b0bd;
+    --accent: #2f6bed;
+    --accent-hover: #2559d1;
+    --on-accent: #ffffff;
+    --accent-text: #8ab0ff;
+    --sel: #263a66;
+    --danger: #ff9a92;
+    --focus: #8ab0ff;
+    --control: #7f8898;
+    --line: #363b45;
+
+    --st-reserved: #cdbcff;
+    --st-reserved-bg: #3a2f5c;
+    --st-issued: #92dbe8;
+    --st-issued-bg: #16404a;
+    --st-free: #97dba6;
+    --st-free-bg: #1e4329;
+    --st-overdue: #ffb3ad;
+    --st-overdue-bg: #5a2320;
+    --st-blocked: #ffc78a;
+    --st-blocked-bg: #543512;
+    --st-returned: #c3c9d4;
+    --st-returned-bg: #363b45;
+    --st-warn: #f2d47a;
+    --st-warn-bg: #4a3b10;
+    --st-info: #b5ccff;
+    --st-info-bg: #25375f;
+  }
 }
 
 [hidden] { display: none !important; }
@@ -236,6 +279,14 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 #timeline .vis-item.block { background: repeating-linear-gradient(45deg, var(--st-blocked-bg), var(--st-blocked-bg) 6px, var(--card) 6px, var(--card) 12px); border-color: var(--st-blocked); color: var(--st-blocked); }
 #timeline .vis-item.vis-selected { outline: 3px solid var(--text); outline-offset: -3px; }
 #timeline .vis-item .vis-item-content { padding: 4px 8px; }
+/* The library has fixed light colours for the axis, the row names, the lines
+   and the tooltip. Only in the dark scheme: the light calendar stays as the
+   library draws it. */
+@media (prefers-color-scheme: dark) {
+  #timeline .vis-timeline, #timeline .vis-panel, #timeline .vis-label, #timeline .vis-group, #timeline .vis-grid { border-color: var(--line); }
+  #timeline .vis-text, #timeline .vis-label { color: var(--text-2); }
+  #timeline .vis-tooltip { background: var(--card); border-color: var(--control); color: var(--text); }
+}
 .legend { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 1.125rem; margin: 8px 0 16px; color: var(--text-2); }
 .legend em { font-style: normal; flex-basis: 100%; }
 .cal-list { margin: 0 0 8px; }
