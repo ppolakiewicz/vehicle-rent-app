@@ -5,17 +5,24 @@
 {{define "content"}}
 <div class="head"><h1>Kalendarz</h1>
   <div class="actions">
-    <button onclick="zoom(-1)">Dziś</button>
-    <button onclick="zoom(7)">Tydzień</button>
-    <button onclick="zoom(31)">Miesiąc</button>
-    <button onclick="zoom(92)">3 miesiące</button>
+    <button type="button" onclick="shift(-1)">Wcześniej</button>
+    <button type="button" class="range" aria-pressed="false" onclick="zoom(-1, this)">Dziś</button>
+    <button type="button" class="range" aria-pressed="false" onclick="zoom(7, this)">Tydzień</button>
+    <button type="button" class="range" aria-pressed="false" onclick="zoom(31, this)">Miesiąc</button>
+    <button type="button" class="range" aria-pressed="false" onclick="zoom(92, this)">3 miesiące</button>
+    <button type="button" onclick="shift(1)">Później</button>
   </div>
 </div>
 <div class="legend">
-  <span class="l-reserved">Rezerwacja</span><span class="l-issued">Wydany</span><span class="l-overdue">Spóźniony zwrot</span>
-  <span class="l-returned">Zwrócony</span><span class="l-block">Blokada (serwis)</span>
+  <span class="badge st-reserved">{{template "icon" "clock"}} Rezerwacja</span>
+  <span class="badge st-issued">{{template "icon" "key-round"}} Wydany</span>
+  <span class="badge st-overdue">{{template "icon" "triangle-alert"}} Spóźniony zwrot</span>
+  <span class="badge st-returned">{{template "icon" "check"}} Zwrócony</span>
+  <span class="badge st-blocked">{{template "icon" "wrench"}} Blokada (serwis)</span>
   <em>Kliknij pasek, aby otworzyć. Kliknij dwukrotnie puste miejsce, aby zarezerwować pojazd od tej daty.</em>
 </div>
+<p class="cal-list"><a href="/rentals">Lista wypożyczeń</a></p>
+<div id="cal-status" role="status">Wczytywanie kalendarza…</div>
 <div id="timeline"></div>
 <script>
 (function () {
@@ -25,24 +32,69 @@
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var start = new Date(today); start.setDate(start.getDate() - 2);
   var end = new Date(today); end.setDate(end.getDate() + 14);
+  // Names, reasons and titles come from the database: they go in as text, never
+  // as HTML (the library would render simple tags).
+  var ICONS = { reserved: 'clock', issued: 'key-round', overdue: 'triangle-alert', returned: 'check', block: 'wrench' };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+  function icon(name) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  function itemContent(item) {
+    var box = el('span', '', '');
+    box.append(icon(ICONS[item.className]), ' ' + item.content);
+    return box;
+  }
+  function groupContent(group) {
+    if (!group) return el('span', '', '');
+    var box = el('span', '', group.content);
+    if (group.reg) box.append(' ', el('span', 'plate', group.reg));
+    return box;
+  }
   var tl = new vis.Timeline(document.getElementById('timeline'), items, groups, {
     start: start, end: end, stack: false, orientation: 'top', zoomMin: 1000 * 60 * 60 * 6, zoomMax: 1000 * 60 * 60 * 24 * 400,
     locale: 'pl', locales: { pl: { current: 'teraz', time: 'czas', deleteSelected: 'usuń' } },
-    selectable: true, margin: { item: 4 }, groupHeightMode: 'fixed'
+    selectable: true, margin: { item: 4 }, groupHeightMode: 'fixed',
+    template: itemContent, groupTemplate: groupContent,
+    tooltip: { template: function (item) { return el('div', '', item.title); } }
   });
   window.tl = tl;
-  var loaded = null;
+  var status = document.getElementById('cal-status');
+  function say(text, cls) { status.textContent = text; status.className = cls; }
+  // latest: the answer to an older question must not replace a newer one.
+  var loaded = null, latest = 0;
   function load() {
     var w = tl.getWindow();
     var from = new Date(w.start.getTime() - 31 * 864e5), to = new Date(w.end.getTime() + 31 * 864e5);
-    if (loaded && from >= loaded.from && to <= loaded.to) return;
+    var mine = ++latest;
+    // what is on the screen is loaded: an earlier failure no longer matters
+    if (loaded && from >= loaded.from && to <= loaded.to) { say('', ''); return; }
     fetch('/api/calendar?from=' + encodeURIComponent(fmt(from)) + '&to=' + encodeURIComponent(fmt(to)))
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
       .then(function (d) {
+        if (mine !== latest) return;
         loaded = { from: from, to: to };
         groups.clear(); groups.add(d.groups);
         items.clear(); items.add(d.items);
         if (!d.groups.length) document.getElementById('timeline').innerHTML = '<p class="empty" style="padding:20px">Brak pojazdów. <a href="/vehicles/new">Dodaj pojazd</a>.</p>';
+        say('', '');
+      })
+      .catch(function (e) {
+        console.warn(e);
+        if (mine === latest) say('Nie udało się wczytać kalendarza. Odśwież stronę klawiszem F5.', 'alert');
       });
   }
   // Pick the axis step from the visible span: days up to ~6 weeks, then weeks, then months.
@@ -62,8 +114,19 @@
   }
   adjustAxis();
   var timer;
-  tl.on('rangechange', adjustAxis);
-  tl.on('rangechanged', function () { adjustAxis(); clearTimeout(timer); timer = setTimeout(load, 200); });
+  // target: where a running animation goes, so that a second click counts from
+  // there and not from the half-way position.
+  var target = null;
+  tl.on('rangechange', function (p) {
+    if (p.byUser) target = null;
+    adjustAxis();
+  });
+  tl.on('rangechanged', function (p) {
+    // dragged or zoomed by hand: none of the range buttons describes the view
+    if (p.byUser) press(null);
+    target = null;
+    adjustAxis(); clearTimeout(timer); timer = setTimeout(load, 200);
+  });
   tl.on('click', function (p) {
     if (p.item) { var it = items.get(p.item); if (it && it.url) location = it.url; }
   });
@@ -73,11 +136,24 @@
     var e = new Date(s); e.setDate(e.getDate() + 1);
     location = '/rentals/new?vehicle=' + p.group + '&start=' + encodeURIComponent(fmt(s)) + '&end=' + encodeURIComponent(fmt(e));
   });
-  window.zoom = function (days) {
+  function press(button) {
+    document.querySelectorAll('button.range').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+  }
+  function show(s, e) {
+    target = { start: s, end: e };
+    tl.setWindow(s, e, { animation: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+  }
+  window.zoom = function (days, button) {
     var s = new Date(today), e = new Date(today);
-    if (days < 0) { s.setHours(0); e.setDate(e.getDate() + 1); }
+    if (days < 0) { e.setDate(e.getDate() + 1); }
     else { s.setDate(s.getDate() - 1); e.setDate(e.getDate() + days); }
-    tl.setWindow(s, e);
+    press(button);
+    show(s, e);
+  };
+  window.shift = function (dir) {
+    var w = target || tl.getWindow(), length = w.end - w.start;
+    press(null);
+    show(new Date(w.start.getTime() + dir * length), new Date(w.end.getTime() + dir * length));
   };
   load();
 })();

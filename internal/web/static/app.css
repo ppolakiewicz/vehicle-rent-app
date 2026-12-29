@@ -190,6 +190,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .field input.short { max-width: 11rem; }
 /* a checkbox which stands in a row of fields, level with their boxes */
 .check-field { display: flex; align-items: center; align-self: start; min-height: 2.25rem; margin-top: calc(1.125rem + 4px); }
+/* a label which wraps must not push its box below the others: level the boxes.
+   Not where a message, a hint or a text area makes the fields uneven */
+.row:not(:has(.field-error, .hint, textarea)) { align-items: end; }
+.row:not(:has(.field-error, .hint, textarea)) > .check-field { align-self: end; margin-top: 0; }
 .hint { color: var(--text-2); font-size: 0.8125rem; line-height: 1.125rem; margin-top: 4px; }
 .form-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .searchbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -219,7 +223,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 
 /* timeline */
 #timeline { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-.vis-item { border-radius: 4px; font-size: 0.8125rem; cursor: pointer; }
+#timeline .vis-item { border-radius: 4px; font-size: 0.8125rem; cursor: pointer; }
 /* #timeline: the library stylesheet is loaded after this file and paints a
    selected item yellow; these rules must win so that the status colour stays */
 #timeline .vis-item.reserved { background: var(--st-reserved-bg); border-color: var(--st-reserved); color: var(--st-reserved); }
@@ -228,15 +232,12 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 #timeline .vis-item.overdue { background: var(--st-overdue-bg); border-color: var(--st-overdue); color: var(--st-overdue); }
 #timeline .vis-item.block { background: repeating-linear-gradient(45deg, var(--st-blocked-bg), var(--st-blocked-bg) 6px, var(--card) 6px, var(--card) 12px); border-color: var(--st-blocked); color: var(--st-blocked); }
 #timeline .vis-item.vis-selected { outline: 3px solid var(--text); outline-offset: -3px; }
-.vis-item .vis-item-content { padding: 4px 8px; }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 1.125rem; margin: 8px 0 16px; color: var(--text-2); }
+#timeline .vis-item .vis-item-content { padding: 4px 8px; }
+.legend { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 1.125rem; margin: 8px 0 16px; color: var(--text-2); }
 .legend em { font-style: normal; flex-basis: 100%; }
-.legend span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; border: 1px solid; }
-.legend .l-reserved::before { background: var(--st-reserved-bg); border-color: var(--st-reserved); }
-.legend .l-issued::before { background: var(--st-issued-bg); border-color: var(--st-issued); }
-.legend .l-returned::before { background: var(--st-returned-bg); border-color: var(--st-returned); }
-.legend .l-overdue::before { background: var(--st-overdue-bg); border-color: var(--st-overdue); }
-.legend .l-block::before { background: var(--st-blocked-bg); border-color: var(--st-blocked); }
+.cal-list { margin: 0 0 8px; }
+/* the range on the screen */
+button.range[aria-pressed="true"] { background: var(--sel); color: var(--accent-text); font-weight: 600; }
 
 /* help */
 .help-search { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 4px 0 12px; }
@@ -262,6 +263,7 @@ mark { background: var(--st-warn-bg); color: inherit; border-radius: 2px; paddin
 @media (forced-colors: active) {
   nav.side .menu a.on { border-width: 3px; }
   .tabs a.on { border-width: 3px; }
+  button.range[aria-pressed="true"] { border-width: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

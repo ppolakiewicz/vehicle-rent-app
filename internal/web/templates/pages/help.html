@@ -50,10 +50,22 @@
     </div>
   </details>
   <details class="help-item">
+    <summary>Wypełnianie formularzy i błędy</summary>
+    <div class="body">
+      <p>Pola z dopiskiem <b>wymagane</b> trzeba wypełnić. Przy kliencie w wypożyczeniu dopisek brzmi <b>wymagane: wybierz z listy albo wpisz nowego</b>.</p>
+      <p>Jeśli coś jest źle, nic się nie zapisuje. Na górze formularza widać <b>Popraw zaznaczone pola.</b>, błędne pole ma czerwoną ramkę, a pod nim jest napisane, co poprawić. To, co wpisałeś, zostaje – popraw tylko zaznaczone pola i zapisz jeszcze raz.</p>
+    </div>
+  </details>
+  <details class="help-item">
     <summary>Poruszanie się po programie</summary>
     <div class="body">
       <p>Menu po lewej stronie prowadzi do wszystkich części programu. W wąskim oknie menu otwiera przycisk <b>{{template "icon" "menu"}} Menu</b> na górze (zamyka je ten sam przycisk lub klawisz Esc). Niebieski przycisk <b>{{template "icon" "plus"}} Nowe wypożyczenie</b> jest zawsze pod ręką. Na listach (wypożyczenia, klienci, pojazdy) kliknij wiersz, aby zobaczyć szczegóły.</p>
-      <p>Zielony pasek na górze strony potwierdza wykonaną operację (np. „Zapisano klienta”). Czerwone komunikaty przy polach formularza mówią, co trzeba poprawić.</p>
+      <p>Po zapisaniu lub usunięciu na górze strony pojawia się komunikat. Znika po przejściu na inną stronę.</p>
+      <ul>
+        <li><b>Zielony</b> – zrobione, np. „Zapisano klienta.”.</li>
+        <li><b>Czerwony</b> ze znakiem {{template "icon" "triangle-alert"}} – nie udało się albo nie wolno. Przeczytaj, dlaczego.</li>
+        <li><b>Żółty</b> ze znakiem {{template "icon" "triangle-alert"}} – zrobione, ale trzeba coś sprawdzić, np. blokada pojazdu nachodzi na wypożyczenie.</li>
+      </ul>
     </div>
   </details>
 </section>
@@ -80,8 +92,8 @@
     <summary>Wycena na żywo i sprawdzanie dostępności</summary>
     <div class="body">
       <p>Podczas wypełniania formularza po prawej stronie na bieżąco widać wycenę: najem, wyposażenie, sumę netto, VAT i kwotę brutto do zapłaty oraz kaucję.</p>
-      <p>Program od razu sprawdza, czy pojazd jest wolny. Czerwony komunikat <b>{{template "icon" "ban"}} Pojazd zajęty</b> pokazuje, które wypożyczenie lub blokada serwisowa koliduje z terminem. Podobnie <b>{{template "icon" "ban"}} brak wyposażenia</b> oznacza, że w tym czasie wszystkie sztuki są już wypożyczone. Takiej rezerwacji nie da się zapisać – zmień termin, pojazd albo liczbę sztuk.</p>
-      <p>Zielony komunikat <b>{{template "icon" "circle-check"}} Pojazd dostępny</b> oznacza, że można zapisywać.</p>
+      <p>Program od razu sprawdza, czy pojazd jest wolny. Czerwony komunikat <b>{{template "icon" "ban"}} Pojazd zajęty</b> pokazuje, które wypożyczenie lub blokada serwisowa koliduje z terminem. Podobnie komunikat o wyposażeniu, np. <b>{{template "icon" "ban"}} Fotelik: chcesz 2 szt., wolnych w tym terminie 1.</b>, oznacza, że w tym czasie nie ma tylu wolnych sztuk. Takiej rezerwacji nie da się zapisać – zmień termin, pojazd albo liczbę sztuk.</p>
+      <p>Zielony komunikat <b>{{template "icon" "circle-check"}} Pojazd dostępny w tym terminie.</b> oznacza, że można zapisywać.</p>
     </div>
   </details>
   <details class="help-item">
@@ -188,12 +200,21 @@
   <details class="help-item">
     <summary>Kalendarz – oś czasu wszystkich pojazdów</summary>
     <div class="body">
-      <p>Każdy wiersz to jeden pojazd, a paski to wypożyczenia i blokady. Kolory: <span class="badge st-reserved">rezerwacja</span> <span class="badge st-issued">wydany</span> <span class="badge st-overdue">spóźniony zwrot</span> <span class="badge st-returned">zwrócony</span> <span class="badge st-blocked">blokada / serwis</span>.</p>
+      <p>Każdy wiersz to jeden pojazd, a paski to wypożyczenia i blokady. Status poznasz po znaku i kolorze paska:</p>
       <ul>
-        <li>Przyciski <b>Dziś / Tydzień / Miesiąc / 3 miesiące</b> zmieniają widoczny okres.</li>
+        <li><span class="badge st-reserved">{{template "icon" "clock"}} Rezerwacja</span></li>
+        <li><span class="badge st-issued">{{template "icon" "key-round"}} Wydany</span></li>
+        <li><span class="badge st-overdue">{{template "icon" "triangle-alert"}} Spóźniony zwrot</span></li>
+        <li><span class="badge st-returned">{{template "icon" "check"}} Zwrócony</span></li>
+        <li><span class="badge st-blocked">{{template "icon" "wrench"}} Blokada (serwis)</span></li>
+      </ul>
+      <ul>
+        <li>Przyciski <b>Dziś / Tydzień / Miesiąc / 3 miesiące</b> zmieniają widoczny okres. Wybrany przycisk jest wyróżniony.</li>
+        <li>Przyciski <b>Wcześniej</b> i <b>Później</b> przesuwają kalendarz o tyle czasu, ile widać na ekranie.</li>
         <li>Kółkiem myszy przybliżasz i oddalasz, a przeciągając – przesuwasz kalendarz w czasie.</li>
         <li>Kliknięcie paska otwiera wypożyczenie.</li>
         <li>Dwuklik w puste miejsce w wierszu pojazdu tworzy nową rezerwację tego pojazdu od wskazanego dnia.</li>
+        <li><b>Lista wypożyczeń</b> nad kalendarzem otwiera te same wypożyczenia w tabeli – wygodne, gdy nie używasz myszy.</li>
       </ul>
     </div>
   </details>
@@ -210,12 +231,13 @@
   <details class="help-item">
     <summary>Co pokazuje Pulpit</summary>
     <div class="body">
+      <p>Na górze jest podsumowanie, np. <b>U klientów: 1 · Rezerwacje: 3 · Pojazdy: 4</b>. Kliknij część, aby zobaczyć listę.</p>
       <ul>
         <li><b>Spóźnione zwroty</b> – wydane pojazdy po terminie (czerwona ramka na górze).</li>
         <li><b>Do wydania dziś</b> – rezerwacje zaczynające się dziś lub wcześniej, a jeszcze nie wydane, z przyciskiem <b>Wydaj</b>.</li>
         <li><b>Zwroty dziś</b> – pojazdy, które mają wrócić do końca dnia.</li>
         <li><b>Najbliższe rezerwacje</b> – na kolejne 7 dni.</li>
-        <li><b>Przeglądy i ubezpieczenia</b> – terminy wygasające w ciągu 30 dni (liczbę dni zmienisz w Ustawieniach) i już przeterminowane.</li>
+        <li><b>Przeglądy i ubezpieczenia</b> – terminy wygasające w ciągu 30 dni (liczbę dni zmienisz w Ustawieniach) i już przeterminowane (z dopiskiem „po terminie”). Ten sam dopisek widać przy dacie na liście pojazdów i na stronie pojazdu.</li>
       </ul>
     </div>
   </details>
@@ -234,7 +256,7 @@
   <details class="help-item">
     <summary>Blokada pojazdu – serwis, naprawa</summary>
     <div class="body">
-      <p>Na stronie pojazdu w sekcji <b>Blokady</b> podaj okres i powód (np. „Wymiana opon”). W tym czasie pojazdu nie da się zarezerwować, a w kalendarzu blokada jest widoczna jako pomarańczowy pasek w paski.</p>
+      <p>Na stronie pojazdu w sekcji <b>Blokady</b> podaj okres i powód (np. „Wymiana opon”). W tym czasie pojazdu nie da się zarezerwować, a w kalendarzu blokada jest widoczna jako pomarańczowy pasek w paski ze znakiem {{template "icon" "wrench"}}.</p>
       <p>Jeśli w okresie blokady istnieje już wypożyczenie, program ostrzeże – przenieś je wtedy na inny pojazd (Edytuj → zmień pojazd).</p>
     </div>
   </details>

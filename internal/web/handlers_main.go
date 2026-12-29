@@ -29,9 +29,11 @@ func (s *Server) calendar(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "calendar.html", D{"Title": "Kalendarz"})
 }
 
+// calGroup is a row of the calendar; Reg is shown as a plate after Content.
 type calGroup struct {
 	ID      int64  `json:"id"`
 	Content string `json:"content"`
+	Reg     string `json:"reg"`
 	Title   string `json:"title"`
 }
 
@@ -66,7 +68,7 @@ func (s *Server) calendarData(w http.ResponseWriter, r *http.Request) {
 		Items  []calItem  `json:"items"`
 	}{Groups: []calGroup{}, Items: []calItem{}}
 	for _, v := range vehicles {
-		out.Groups = append(out.Groups, calGroup{ID: v.ID, Content: v.Name(), Title: v.Kind + " · " + v.CategoryName})
+		out.Groups = append(out.Groups, calGroup{ID: v.ID, Content: trimReg(v.Name(), v.RegNumber), Reg: v.RegNumber, Title: v.Kind + " · " + v.CategoryName})
 	}
 	rentals, err := s.st.Rentals(store.RentalFilter{From: from, To: to})
 	if err != nil {
