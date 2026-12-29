@@ -85,8 +85,8 @@
       <div class="card">
         <h2>4. Wyposażenie dodatkowe</h2>
         {{range .Equipment}}{{$eq := printf "eq_%d" .ID}}{{$eqp := printf "eqp_%d" .ID}}
-          <div class="eq-row"><span class="name">{{.Name}} <span class="muted">· {{.Stock}} szt. w magazynie</span></span>
-            <span class="eq-inputs"><input type="number" min="0" max="{{.Stock}}" name="{{$eq}}" value="{{typed $.Typed $eq (or (index $.In.Qty .ID) 0)}}" aria-label="Liczba sztuk: {{.Name}}" title="Liczba sztuk"> szt. ×
+          <div class="eq-row"><span class="name">{{.Name}} <span class="muted">{{if not .Active}}(wycofane) {{end}}· {{.Stock}} szt. w magazynie</span></span>
+            <span class="eq-inputs"><input type="number" min="0" {{if .Active}}max="{{.Stock}}"{{end}} name="{{$eq}}" value="{{typed $.Typed $eq (or (index $.In.Qty .ID) 0)}}" aria-label="Liczba sztuk: {{.Name}}" title="Liczba sztuk"> szt. ×
             <input type="text" inputmode="decimal" name="{{$eqp}}" value="{{index $.In.EqPrice .ID}}" aria-label="Cena netto za sztukę: {{.Name}}" title="Cena netto za sztukę (jednorazowo)" class="eq-price"> zł</span>
             {{with index $.Errors $eq}}<div class="field-error" data-field="{{$eq}}">{{.}}</div>{{end}}
             {{with index $.Errors $eqp}}<div class="field-error" data-field="{{$eqp}}">{{.}}</div>{{end}}</div>

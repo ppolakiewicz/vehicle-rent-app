@@ -139,7 +139,7 @@ func (s *Server) rentalFormRender(w http.ResponseWriter, r *http.Request, in ren
 		}
 		vehicles = append(vehicles, v)
 	}
-	equipment, err := s.st.EquipmentList(true)
+	equipment, err := s.formEquipment(in, errs)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -168,6 +168,31 @@ func (s *Server) rentalFormRender(w http.ResponseWriter, r *http.Request, in ren
 	data := D{"Title": title, "In": in, "Customers": customers, "Vehicles": vehicles, "Equipment": equipment, "Categories": categories, "Errors": errs, "Typed": in.Typed}
 	s.addQuote(data, in)
 	s.render(w, r, "rental_form.html", data)
+}
+
+// formEquipment lists the rows of the equipment card: what is offered, and
+// every item the form has data about, also a withdrawn one. Without a row its
+// message would be lost and saving would drop it from the rental.
+func (s *Server) formEquipment(in rentalInput, errs map[string]string) ([]store.Equipment, error) {
+	all, err := s.st.EquipmentList(false)
+	if err != nil {
+		return nil, err
+	}
+	saved := map[int64]bool{}
+	if in.ID != 0 {
+		rt, err := s.st.Rental(in.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range rt.Equipment {
+			saved[e.EquipmentID] = true
+		}
+	}
+	return slices.DeleteFunc(all, func(e store.Equipment) bool {
+		id := strconv.FormatInt(e.ID, 10)
+		return !e.Active && !saved[e.ID] && in.Qty[e.ID] <= 0 && strings.TrimSpace(in.EqPrice[e.ID]) == "" &&
+			errs["eq_"+id] == "" && errs["eqp_"+id] == ""
+	}), nil
 }
 
 // readRentalInput reads the posted rental form.
@@ -215,6 +240,8 @@ func (s *Server) buildRental(in rentalInput, f *form) (store.Rental, []store.Con
 			return rt, nil, nil, err
 		}
 	}
+	// what is saved now: the rental as it was before this form
+	prev := rt
 	errs := f.Errors
 	issued := rt.Status == store.StatusIssued
 	if !issued {
@@ -303,8 +330,23 @@ func (s *Server) buildRental(in rentalInput, f *form) (store.Rental, []store.Con
 			return rt, nil, nil, err
 		}
 		for _, e := range rt.Equipment {
-			if e.Quantity > free[e.EquipmentID] {
-				shortages = append(shortages, store.EquipmentShortage{EquipmentID: e.EquipmentID, Name: e.Name, Requested: e.Quantity, Available: max(free[e.EquipmentID], 0)})
+			allowed := free[e.EquipmentID]
+			i := slices.IndexFunc(eqList, func(x store.Equipment) bool { return x.ID == e.EquipmentID })
+			j := slices.IndexFunc(prev.Equipment, func(x store.RentalEquipment) bool { return x.EquipmentID == e.EquipmentID })
+			// Withdrawing an item (also with its stock set to 0) must not make
+			// the rentals which have it impossible to save: they keep their
+			// pieces. In time they did not claim before, only as long as no
+			// other rental needs them.
+			if !eqList[i].Active && j >= 0 {
+				saved := prev.Equipment[j].Quantity
+				keep := saved
+				if rt.StartAt < prev.StartAt || rt.EndAt > prev.EndAt {
+					keep = min(saved, free[e.EquipmentID]+max(0, saved-eqList[i].Stock))
+				}
+				allowed = max(allowed, keep)
+			}
+			if e.Quantity > allowed {
+				shortages = append(shortages, store.EquipmentShortage{EquipmentID: e.EquipmentID, Name: e.Name, Requested: e.Quantity, Available: max(allowed, 0)})
 			}
 		}
 	}
